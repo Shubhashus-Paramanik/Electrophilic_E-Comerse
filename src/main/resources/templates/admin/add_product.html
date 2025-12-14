@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <section>
+        <div class="container p-5 mt-3">
+            <div class="row">
+                <div class="col-md-6 offset-md-3">
+                    <div class="card shadow-sm bg-body-tertiary rounded">
+                        <div class="card-header text-center">
+                            <p class="fs-4">Add Product</p>
+
+                            <th:block th:if="${session.succMsg}">
+                                <p class="text-success fw-bold">[[${session.succMsg}]]</p>
+                                <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+                            </th:block>
+
+                             <th:block th:if="${session.errorMsg}">
+                                <p class="text-danger fw-bold">[[${session.errorMsg}]]</p>
+                                  <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+                            </th:block>
+
+
+                        </div>
+                            <div class="card-body">
+                                <form action="/admin/saveProduct" method="post" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label>Enter Title</label><input type="text" name="title" class="form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label>Category</label>
+                                        <select class="form-control" name="category">
+                                            <option>--select--</option>
+                                            
+                                            <option th:each="c:${categories}">[[${c.name}]]</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label>Enter Description</label><textarea rows="3" cols="" class="form-control" name="description"></textarea>
+                                    </div>
+                                    
+                                    
+                                    <div class="mb-3">
+                                        <label>Enter Specification</label><textarea rows="3" cols="" class="form-control" name="specification"></textarea>
+                                    </div>
+
+                                     <div class="mb-2">
+                                        <label>Enter Warranty</label><textarea rows="3" cols="" class="form-control" name="warranty"></textarea>
+                                    </div>
+
+                                     <div class="mb-3">
+                                        <label>Enter Price</label><input type="number" name="price" class="form-control" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label>Status</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" value="true" name="isActive" 
+                                            id="exampleRadios1" checked>
+                                            <label class="form-check-label" for="exampleRadios1">
+                                                Active
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="isActive" 
+                                            value="false" id="exampleRadios2">
+                                            <label class="form-check-label" for="exampleRadios2">
+                                                Inactive
+                                            </label>
+                                        </div>
+                                    
+                                    </div>
+
+
+                                    <div class="row">
+                                        <div class="mb-3 col">
+                                            <label>Enter Stock</label><input type="text" name="stock" class="form-control">
+                                        </div>
+                                    </div>
+
+                                    <!-- Main Product Image (Required) -->
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <strong>Main Product Image (Required)</strong>
+                                        </label>
+                                        <input type="file" name="file" class="form-control" accept="image/*" id="mainImageInput" required>
+                                        <small class="text-muted">Upload the main product image (required)</small>
+                                        <div id="mainImagePreview" style="margin-top:0.75rem;"></div>
+                                    </div>
+
+                                    <!-- Secondary Images (Optional) -->
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <strong>Secondary Images (Optional - up to 3 images)</strong>
+                                        </label>
+                                        <small class="d-block text-muted mb-2">Upload additional images (up to 3) to show different product views</small>
+                                        
+                                        <!-- Image 2 -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Image 2</label>
+                                            <input type="file" name="file2" class="form-control" accept="image/*" id="image2Input">
+                                            <div id="image2Preview" style="margin-top:0.5rem;"></div>
+                                        </div>
+
+                                        <!-- Image 3 -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Image 3</label>
+                                            <input type="file" name="file3" class="form-control" accept="image/*" id="image3Input">
+                                            <div id="image3Preview" style="margin-top:0.5rem;"></div>
+                                        </div>
+
+                                        <!-- Image 4 -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Image 4</label>
+                                            <input type="file" name="file4" class="form-control" accept="image/*" id="image4Input">
+                                            <div id="image4Preview" style="margin-top:0.5rem;"></div>
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-primary col-md-12">Submit</button>
+                                </form>
+                                <script>
+                                    const imageInputs = [
+                                        { input: 'mainImageInput', preview: 'mainImagePreview' },
+                                        { input: 'image2Input', preview: 'image2Preview' },
+                                        { input: 'image3Input', preview: 'image3Preview' },
+                                        { input: 'image4Input', preview: 'image4Preview' }
+                                    ];
+
+                                    imageInputs.forEach(({ input, preview }) => {
+                                        const inputElement = document.getElementById(input);
+                                        const previewElement = document.getElementById(preview);
+                                        
+                                        if (inputElement) {
+                                            inputElement.addEventListener('change', function (e) {
+                                                previewElement.innerHTML = '';
+                                                const file = e.target.files[0];
+                                                if (!file) return;
+                                                
+                                                // Validate file type
+                                                const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+                                                if (!validTypes.includes(file.type)) {
+                                                    previewElement.innerHTML = '<div class="alert alert-danger p-2">Invalid file type. Only JPEG and PNG allowed.</div>';
+                                                    inputElement.value = '';
+                                                    return;
+                                                }
+                                                
+                                                // Validate file size (max 2MB)
+                                                const maxSize = 2 * 1024 * 1024;
+                                                if (file.size > maxSize) {
+                                                    previewElement.innerHTML = '<div class="alert alert-danger p-2">File size exceeds 2MB limit.</div>';
+                                                    inputElement.value = '';
+                                                    return;
+                                                }
+                                                
+                                                const reader = new FileReader();
+                                                reader.onload = function(ev){
+                                                    const img = document.createElement('img');
+                                                    img.src = ev.target.result;
+                                                    img.style.width = '120px';
+                                                    img.style.height = '120px';
+                                                    img.style.objectFit = 'cover';
+                                                    img.style.border = '1px solid #e9ecef';
+                                                    img.style.borderRadius = '6px';
+                                                    previewElement.appendChild(img);
+                                                };
+                                                reader.readAsDataURL(file);
+                                            });
+                                        }
+                                    });
+                                </script>
+                                </form>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

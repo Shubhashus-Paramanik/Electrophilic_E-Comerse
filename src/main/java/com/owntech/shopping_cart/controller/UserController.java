@@ -1,0 +1,279 @@
+package com.owntech.shopping_cart.controller;
+
+import java.io.UnsupportedEncodingException;
+import java.security.Principal;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.util.ObjectUtils;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.owntech.shopping_cart.model.Cart;
+import com.owntech.shopping_cart.model.Category;
+import com.owntech.shopping_cart.model.OrderRequest;
+import com.owntech.shopping_cart.model.Product;
+import com.owntech.shopping_cart.model.ProductOrder;
+import com.owntech.shopping_cart.model.UserDtls;
+import com.owntech.shopping_cart.service.CartService;
+import com.owntech.shopping_cart.service.CategoryService;
+import com.owntech.shopping_cart.service.OrderService;
+import com.owntech.shopping_cart.service.ProductService;
+import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.util.CommonUtil;
+import com.owntech.shopping_cart.util.OrderStatus;
+
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+@RequestMapping("/user")
+public class UserController {
+
+  @Autowired
+  private UserService userService;
+  @Autowired
+  private CategoryService categoryService;
+  @Autowired
+  private CartService cartService;
+  @Autowired 
+  private ProductService productService;
+
+  @Autowired
+  private OrderService orderService;
+   @Autowired
+    private CommonUtil commonUtil;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+
+  @GetMapping("/")
+  public String home() {
+    return "user/home";
+  }
+
+  @ModelAttribute
+  public void getUserDetails(Principal p, Model m) {
+    if (p != null) {
+      String email = p.getName();
+      UserDtls user = userService.getUserByEmail(email);
+      m.addAttribute("user", user);
+      Integer countCart = cartService.getCountCart(user.getId());
+      m.addAttribute("countCart", countCart);
+    }
+    List<Category> allActiveCategory = categoryService.getAllActiveCategory();
+    m.addAttribute("categorys", allActiveCategory);
+
+  }
+
+  @GetMapping("/addCart")
+  public String addToCart(@RequestParam("pid") Long productId, @RequestParam("uid") Long userId, HttpSession session) {
+    Cart savedCart = cartService.saveCart(productId, userId);
+
+    if (ObjectUtils.isEmpty(savedCart)) {
+      session.setAttribute("errorMsg", "Product add to cart Failed !!");
+    } else {
+      session.setAttribute("succMsg", "Product added to cart successfully");
+
+    }
+
+    return "redirect:/product/" + productId;
+  }
+
+  @GetMapping("/cart")
+  public String loadCartPage(Principal p, Model m) {
+
+    UserDtls user = getLoggedInUserDetails(p);
+    List<Cart> carts = cartService.getCartByUser(user.getId());
+    m.addAttribute("carts", carts);
+    if (carts.size() > 0) {
+      Double totalOrderPrice = carts.get(carts.size() - 1).getTotalOrderPrice();
+      m.addAttribute("totalOrderPrice", totalOrderPrice);
+    }
+    return "/user/cart";
+  }
+
+  @GetMapping("/cartQuantityUpdate")
+  public String updateCartQuantity(@RequestParam("sy") String str, @RequestParam("cid") Long cartId) {
+
+    cartService.updateQuantity(str, cartId);
+    return "redirect:/user/cart";
+  }
+  //i wan to implement this-> <td><a th:href="@{'/user/delete-cart-item?cid='+${cart.pid}}" class="text-danger"><i class="fa-solid fa-xmark"></i></a></td>
+  @GetMapping("/delete-cart-item")
+  public String deleteCartItem(@RequestParam("cid") Long cartId){
+    cartService.deleteCartItem(cartId);
+    return "redirect:/user/cart";
+  }
+
+
+
+  //logged in user dtls
+  private UserDtls getLoggedInUserDetails(Principal p) {
+
+    String email = p.getName();
+    UserDtls userDtls = userService.getUserByEmail(email);
+    return userDtls;
+  }
+
+  @GetMapping("/orders")
+  public String orderPage(Principal p, Model m) {
+    UserDtls user = getLoggedInUserDetails(p);
+    List<Cart> carts = cartService.getCartByUser(user.getId());
+    m.addAttribute("carts", carts);
+    if (carts.size() > 0) {
+      Double orderPrice = carts.get(carts.size() - 1).getTotalOrderPrice();
+      //This line retrieves the grand total price of all items in the user's shopping cart by getting the last cart item's totalOrderPrice attribute.
+      Double totalOrderPrice = orderPrice + 99.0;//shipping 
+      m.addAttribute("orderPrice", orderPrice);
+      m.addAttribute("totalOrderPrice", totalOrderPrice);
+      m.addAttribute("cartOrders","oder_cart");
+    }
+
+    return "/user/order";
+  }
+  @GetMapping("/orders-now")
+  public String orderNow(@RequestParam("pid") Long productId, Principal p, Model m) {
+    UserDtls user = getLoggedInUserDetails(p);
+    Product product= productService.getProductById(productId);
+    Double orderPrice = product.getDiscountPrice();
+    Double totalOrderPrice = orderPrice + 99.0;//shipping
+    m.addAttribute("orderPrice", orderPrice);
+    m.addAttribute("totalOrderPrice", totalOrderPrice);
+    m.addAttribute("orderNow","orderNow");
+    m.addAttribute("productId", productId);
+    return "/user/order_now";
+  }
+
+   @PostMapping("/save-orderNow")
+  public String saveOrderNow(@ModelAttribute OrderRequest request, Principal p) throws Exception {    
+
+    UserDtls user = getLoggedInUserDetails(p);
+  orderService.savOrderNow(user.getId(), request);
+  
+  
+    return "redirect:/user/success";
+
+  }
+
+  
+
+  @PostMapping("/save-order")
+  public String saveOrder(@ModelAttribute OrderRequest request, Principal p) throws Exception {    
+
+    UserDtls user = getLoggedInUserDetails(p);
+  orderService.savOrder(user.getId(), request);
+  
+  
+    return "redirect:/user/success";
+
+  }
+  
+ 
+  @GetMapping("/success")
+  public String loadSuccess() {
+    return "/user/success";
+  }
+
+  @GetMapping("/user-orders")
+  public String myOrder(Model m, Principal p) {
+    UserDtls loginUser = getLoggedInUserDetails(p);
+    List<ProductOrder> orders = orderService.getOrderByUser(loginUser.getId());
+    m.addAttribute("orders", orders);
+    return "/user/my_orders";
+  }
+
+  @GetMapping("/update-status")
+  public String updateOrderStatus(@RequestParam Long id, @RequestParam Integer st, HttpSession session) throws MessagingException {
+    OrderStatus[] values = OrderStatus.values();
+    String status = null;
+
+    for (OrderStatus orderSt : values) {
+      if (orderSt.getId().equals(st)) {
+        status = orderSt.getName();
+        
+      }
+    }
+    ProductOrder updateOrder = orderService.updateOrderStatus(id, status);
+    try {
+      commonUtil.sendMailForProductOrder(updateOrder, status);
+    } catch (UnsupportedEncodingException e) {
+     
+    } 
+         
+    if (!ObjectUtils.isEmpty(updateOrder)) {
+      session.setAttribute("succMsg", "Status update");
+    } else {
+      session.setAttribute("errorMsg", "Status not update");
+    }
+
+    return "redirect:/user/user-orders";
+  }
+
+@GetMapping("/profile")
+  public String profile(){
+    return "/user/profile";
+    
+
+  }
+
+  @PostMapping("/update-profile")
+  public String updateProfile(@ModelAttribute UserDtls user,@RequestParam MultipartFile img, HttpSession session){
+UserDtls userDtls= userService.updateUserProfile(user, img);
+if(ObjectUtils.isEmpty(userDtls)){
+   session.setAttribute("errorMsg", "Profile not updated");
+
+}else{
+ session.setAttribute("succMsg","Profile updated");
+}
+
+    return "redirect:/user/profile";
+  }
+
+  @PostMapping("/change-password")
+public String changePassword(@RequestParam String newPassword, @RequestParam String currentPassword,Principal p,HttpSession session){
+
+  UserDtls loggedInUserDtls=getLoggedInUserDetails(p);
+   boolean matches= passwordEncoder.matches(currentPassword, loggedInUserDtls.getPassword());
+
+   if (matches) {
+
+     String encodePassword = passwordEncoder.encode(newPassword);
+     loggedInUserDtls.setPassword(encodePassword);
+     UserDtls updateUser= userService.updateUser(loggedInUserDtls);
+     if(ObjectUtils.isEmpty(updateUser)){
+       session.setAttribute("errorMsg", "Password not updated !! Error in server");
+     }
+     else{
+      session.setAttribute("succMsg","Password updated successfully");
+
+     }
+
+   } else {
+     session.setAttribute("errorMsg", "Current Password incorrect");
+   }
+
+  return "redirect:/user/profile";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

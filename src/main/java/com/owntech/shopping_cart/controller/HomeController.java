@@ -1,0 +1,294 @@
+package com.owntech.shopping_cart.controller;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.security.Principal;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.domain.Page;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.util.ObjectUtils;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+
+import com.owntech.shopping_cart.model.Banner;
+import com.owntech.shopping_cart.model.Category;
+import com.owntech.shopping_cart.model.Product;
+import com.owntech.shopping_cart.model.UserDtls;
+import com.owntech.shopping_cart.service.BannerService;
+import com.owntech.shopping_cart.service.CartService;
+import com.owntech.shopping_cart.service.CategoryService;
+import com.owntech.shopping_cart.service.ProductService;
+import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.util.CommonUtil;
+
+import io.micrometer.common.util.StringUtils;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+public class HomeController {
+
+    @Autowired
+    private CategoryService categoryService;
+    @Autowired
+    private ProductService productService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private BannerService bannerService;
+
+    @Autowired
+    private CommonUtil commonUtil;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private CartService cartService;
+
+    @ModelAttribute
+    public void getUserDetails(Principal p, Model m) {
+        if (p != null) {
+            String email = p.getName();
+            UserDtls user = userService.getUserByEmail(email);
+            m.addAttribute("user", user);
+           Integer countCart = cartService.getCountCart(user.getId());
+           m.addAttribute("countCart", countCart);
+        }
+     
+        List<Category> allActiveCategory = categoryService.getAllActiveCategory();
+        m.addAttribute("categorys", allActiveCategory);
+
+    }
+
+    @GetMapping("/")
+    public String home(Model m) {
+      List<Banner> activeBanners = bannerService.getAllActiveBanners();
+      
+      List<Category> allActiveCategory = categoryService.getAllActiveCategory().stream()
+      .toList();
+     List<Product> allActiveProducts= productService.getAllActiveProducts("").stream()
+     .sorted((p1,p2)->p2.getId().compareTo(p1.getId()))
+     .limit(10).toList();
+// here we write for latest product shows  
+     
+     // Get trending products (most ordered)
+     List<Product> trendingProducts = productService.getTrendingProducts();
+
+      m.addAttribute("banners", activeBanners);
+      m.addAttribute("category",allActiveCategory);
+      m.addAttribute("products", allActiveProducts);
+      m.addAttribute("trendingProducts", trendingProducts);
+
+
+        return "index";
+    }
+
+    // AJAX endpoint to fetch trending products with offset (for Load More)
+    @GetMapping("/api/trending-products")
+    @ResponseBody
+    public ResponseEntity<List<Product>> getTrendingProductsLoadMore(
+            @RequestParam(name = "limit", defaultValue = "10") Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") Integer offset) {
+        List<Product> trendingProducts = productService.getTrendingProductsWithOffset(limit, offset);
+        return ResponseEntity.ok(trendingProducts);
+    }
+
+    @GetMapping("/signin")
+    public String login() {
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String register() {
+        return "register";
+    }
+
+    @GetMapping("/products")
+    public String products(Model m, @RequestParam(value = "category", defaultValue = "") String category, 
+    @RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
+    @RequestParam(name = "pageSize",defaultValue = "10") Integer pageSize,
+    @RequestParam(defaultValue = "") String ch,
+    @RequestParam(name = "minPrice", required = false) Double minPrice,
+    @RequestParam(name = "maxPrice", required = false) Double maxPrice) {
+
+        List<Category> categories = categoryService.getAllActiveCategory();
+        m.addAttribute("categories", categories);
+        m.addAttribute("paramValue", category);
+
+        // Page container
+        Page<Product> page = null;
+
+        // If price range provided, use price-range pagination
+        if (minPrice != null && maxPrice != null) {
+            page = productService.getProductsByPriceRangePagination(pageNo, pageSize, category, minPrice, maxPrice);
+        } else if (StringUtils.isEmpty(ch)){
+            page = productService.getAllActiveProductPagination(pageNo, pageSize, category);
+        } else {
+            page = productService.serachActiveProductPagination(pageNo, pageSize, category, ch);
+        }
+
+        List<Product> products = page.getContent();
+        m.addAttribute("products", products);
+        m.addAttribute("productsSize", products.size());
+
+        // expose pagination and filter values back to view
+        m.addAttribute("pageNo", page.getNumber());
+        m.addAttribute("pageSize", pageSize);
+        m.addAttribute("totalElements", page.getTotalElements());
+        m.addAttribute("totalPages", page.getTotalPages());
+        m.addAttribute("isFirst", page.isFirst());
+        m.addAttribute("isLast", page.isLast());
+        m.addAttribute("minPrice", minPrice);
+        m.addAttribute("maxPrice", maxPrice);
+        m.addAttribute("chParam", ch);
+
+        return "product";
+    }
+
+    @GetMapping("/product/{id}")
+    public String product(@PathVariable Long id, Model m) {
+        Product productByid = productService.getProductById(id);
+        m.addAttribute("product", productByid);
+        
+        // Fetch related products from the same category
+        if (productByid != null) {
+            List<Product> relatedProducts = productService.getAllActiveProducts(productByid.getCategory())
+                .stream()
+                .filter(p -> !p.getId().equals(id)) // Exclude current product
+                .limit(6)
+                .toList();
+            m.addAttribute("relatedProducts", relatedProducts);
+        }
+        
+        return "view_product";
+    }
+
+    @PostMapping("/saveUser")
+    public String saveUser(@ModelAttribute UserDtls user, @RequestParam("file") MultipartFile file, Model m,
+            HttpSession session) throws IOException {
+
+                 // 🔹 Check if user already exists by email
+
+  UserDtls existingUser = userService.getUserByEmail(user.getEmail());
+    if (existingUser != null) {
+        session.setAttribute("errorMsg", "Email already registered! Please login or use another email.");
+        return "redirect:/register";
+    }
+
+        String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
+        user.setProfileImage(imageName);
+        UserDtls savedUser = userService.saveUser(user);
+
+        if (!ObjectUtils.isEmpty(savedUser)) {
+            if (!file.isEmpty()) {
+                File saveFile = new ClassPathResource("static/img").getFile();
+                Path path = Paths.get(saveFile.getAbsolutePath() + File.separator + "profile_img" + File.separator
+                        + file.getOriginalFilename());
+                System.out.println(path);
+                Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+            }
+            session.setAttribute("succMsg", "Registration Successful!!");
+
+        } else {
+            session.setAttribute("errorMsg", "Something went wrong!!");
+
+        }
+        return "redirect:/register";
+    }
+
+    @GetMapping("/forgot-password")
+    public String showForgotPassword() {
+
+        return "forgot_password";
+
+    }
+
+    @PostMapping("/forgot-password")
+    public String processForgotPassword(@RequestParam String email, HttpSession session, Model m, HttpServletRequest request) throws UnsupportedEncodingException, MessagingException {
+        UserDtls userEmail = userService.getUserByEmail(email);
+
+        if (ObjectUtils.isEmpty(userEmail)) {
+            session.setAttribute("errorMsg", "invalid email");
+        } else {
+
+           String resetToken= UUID.randomUUID().toString();
+            userService.updateUserResetToken(resetToken,email);
+
+            //Generate url to reset password  http://localhost:8080/reset-password?token=abcd1234
+            String url= CommonUtil.generateUrl(request)+"/reset-password?token="+resetToken;
+
+            Boolean sendMail = commonUtil.sendMail(url,email);
+
+            if (sendMail) {
+                session.setAttribute("succMsg", "check your email...password Reset link sent");
+            }
+            else{
+                session.setAttribute("errorMsg", "Something went wrong on serverv ! Email not send");
+            }
+        }
+
+        return "redirect:/forgot-password";
+
+    }
+
+    @GetMapping("/reset-password")
+    public String showResetPassword(@RequestParam String token, HttpSession session, Model m) {
+        UserDtls userByResetToken = userService.getByResetToken(token);
+        if (userByResetToken==null) {
+            m.addAttribute("msg", "Your link is invalid or expired !!");
+            return "message";
+        }
+        m.addAttribute("token", token);
+        return "reset_password";
+    }
+
+        @PostMapping("/reset-password")
+    public String resetPassword(@RequestParam String token,@RequestParam String password ,HttpSession session, Model m) {
+
+        UserDtls userByResetToken = userService.getByResetToken(token);
+       
+        if (userByResetToken==null) {
+            m.addAttribute("errorMsg", "Your link is invalid or expired !!");
+            return "message";
+        }
+        else{
+            userByResetToken.setPassword(passwordEncoder.encode(password));
+            userByResetToken.setResetToken(null);
+            userService.updateUser(userByResetToken);
+            //session.setAttribute("succMsg", "Password change successfully");
+            m.addAttribute("msg", "Password change successfully");
+            return "message";
+        }
+    }
+
+    @GetMapping("/search")
+    public String searchProduct(@RequestParam String ch,Model m){
+        List<Product> searchProduct=productService.searchProduct(ch);
+        m.addAttribute("products", searchProduct);
+        List<Category> categories = categoryService.getAllActiveCategory();
+        m.addAttribute("categories", categories);
+        m.addAttribute("paramValue", ""); // optional, helps with highlighting
+        
+        return "product";
+    }
+
+}

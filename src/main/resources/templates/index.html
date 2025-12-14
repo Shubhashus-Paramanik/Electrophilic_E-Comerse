@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Own Tech Store</title>
+</head>
+<body>
+<section>
+     <!-- START CATEGORY SECTION -->
+    <div class="section-bg shadow-sm bg-body-tertiary rounded ">
+        <div class="container container-start">
+            <h2 class="section-title" style="font-size: medium;">📦Shop by Category</h2>
+    <div class="category-scroll d-flex flex-nowrap overflow-auto pb-2">
+        <!-- <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6 me-3 flex-shrink-0" 
+        th:each="c:${category}"> -->
+        <div class="col-xl-2  flex-shrink-0" 
+        th:each="c:${category}">
+            <div class="card cat-div cat-box shadow-sm bg-white text-center"
+                style="border: 1px solid #e9ecef; transition: all 0.3s ease; height: 140px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer;">
+                <a th:href="@{'/products?category='+${c.name}}"
+                    class="text-decoration-none d-flex flex-column justify-content-center align-items-center"
+                    style="width: 100%; height: 100%; color: #333;">
+                    <img th:src="@{'img/category/'+${c.imageName}}" alt="[[${c.name}]]" height="70px"
+                        style="object-fit: contain; margin-bottom: 8px;">
+                    <span class="fw-600 small" style="color: #0d6efd; font-size: 0.85rem;">[[${c.name}]]</span>
+                </a>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+    <!-- END CATEGORY SECTION -->
+    <!-- START HERO SLIDER (banners-only) -->
+    <th:block th:if="${banners != null and !#lists.isEmpty(banners)}">
+        <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button"  data-bs-target="#carouselExample" th:each="b,stat : ${banners}" 
+                th:data-bs-slide-to="${stat.index}" th:classappend="${stat.index == 0 ? 'active' : ''}" th:attr="aria-label=${'Slide ' + (stat.index + 1)}">
+            </button>
+            </div>
+            <div class="carousel-inner" style="border-radius: 12px; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
+                <div th:each="b,stat : ${banners}" th:class="${stat.index == 0 ? 'carousel-item active' : 'carousel-item'}">
+                    <img th:src="@{'/img/banner/' + ${b.imageName}}" class="d-block w-100" th:alt="${b.name}" height="250px" object-fit-cover>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </th:block>
+    <!-- END HERO SLIDER -->
+
+   
+
+ <!-- Start latest product module -->
+<div class="container-fluid bg-light  pt-3 shadow-lg bg-body-tertiary rounded ">
+    <div class="row p-3">
+        <p class="text-center fs-5 border">
+            Latest Product
+        </p>
+       
+         <div class="col-6 col-sm-6 col-md-4 col-lg-5th" th:each="p:${products}">
+            <div class="card  shadow-sm p-3 mb-4 bg-body-tertiary rounded border">
+              <a th:href="@{'/product/'+${p.id}}" class="text-decoration-none ">
+                <div class="card-body text-center">
+                    <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="..." 
+                    width="65%" height="140px">
+                  <p class="text-center mt-3 mb-1 text-dark" style="font-family: Zalando Sans SemiExpanded,
+                   sans-serif;">[[${p.title}]]</p>
+                  <h6 style="font-family:Sans SemiExpanded, sans-serif;" class="text-success">
+                    From &#8377;[[${p.price}]]</h6>
+                </div>
+             </a>
+           </div>
+         </div> 
+         
+    </div>
+</div>
+ <!-- end latest product module -->
+
+ <!-- Tranding Products -->
+    <div class="container-fluid bg-light  pt-3 shadow-lg bg-body-tertiary rounded mb-5">
+        <div class="row p-3">
+            <p class="text-center fs-5 border">
+                Trending Products
+            </p>
+        
+            <div id="trendingProductsContainer" class="row">
+                <div class="col-6 col-sm-6 col-md-4 col-lg-5th" th:each="p:${trendingProducts}">
+                    <div class="card  shadow-sm p-3 mb-4 bg-body-tertiary rounded border">
+                    <a th:href="@{'/product/'+${p.id}}" class="text-decoration-none ">
+                        <div class="card-body text-center">
+                            <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="..." 
+                            width="65%" height="140px">
+                        <p class="text-center mt-3 mb-1 text-dark" style="font-family: Zalando Sans SemiExpanded,
+                        sans-serif;">[[${p.title}]]</p>
+                        <h6 style="font-family:Sans SemiExpanded, sans-serif;" class="text-success">
+                            From &#8377;[[${p.price}]]</h6>
+                        </div>
+                    </a>
+                </div>
+                </div> 
+            </div>
+            <div class="row mt-4">
+                    <div class="col-12 text-center">
+                    <button id="loadMoreBtn" class="btn btn-primary">
+                        Load More
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Trending = Products end -->
+    <!-- Our Featured Brands -->
+     
+</section>
+</body>
+</html>
+</section>
+</body>
+</html>

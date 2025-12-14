@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Swap Test</title>
+  <style>
+    .thumb { width:100px; height:80px; object-fit:cover; cursor:pointer; border:1px solid #e9ecef; border-radius:6px; }
+    #main { width:350px; height:400px; object-fit:cover; border:1px solid green; }
+    .thumbs { display:flex; gap:0.5rem; justify-content:center; }
+  </style>
+</head>
+<body>
+  <div style="margin:40px; text-align:center;">
+    <h3>Image Swap Test</h3>
+    <img id="main" src="/img/products/products1.jpg" alt="main image">
+    <div class="thumbs" style="margin-top:12px;">
+      <img class="thumb" src="/img/products/products1.jpg" onclick="swapImage(this)" alt="t1">
+      <img class="thumb" src="/img/products/products2.jpg" onclick="swapImage(this)" alt="t2">
+      <img class="thumb" src="/img/products/products3.jpg" onclick="swapImage(this)" alt="t3">
+      <img class="thumb" src="/img/products/products4.jpg" onclick="swapImage(this)" alt="t4">
+    </div>
+    <p style="margin-top:10px;color:#555;">Click a thumbnail — it should replace the main image above.</p>
+  </div>
+
+  <script>
+    function swapImage(imgElem){
+      var main = document.getElementById('main');
+      if(main && imgElem){
+        var thumbSrc = imgElem.getAttribute('src') || imgElem.src || imgElem.currentSrc;
+        var mainSrc = main.getAttribute('src') || main.src || main.currentSrc;
+        if(thumbSrc && mainSrc){
+          try{ imgElem.setAttribute('src', mainSrc); main.setAttribute('src', thumbSrc);}catch(e){ main.setAttribute('src', thumbSrc);}        
+        } else if(thumbSrc){
+          main.setAttribute('src', thumbSrc);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
