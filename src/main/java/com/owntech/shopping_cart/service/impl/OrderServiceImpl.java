@@ -49,6 +49,13 @@ public class OrderServiceImpl implements OrderService{
        List<Cart> carts= cartRepository.findByUserId(userId);
 
        for(Cart cart:carts){
+
+// here we reduce the stock of the products===============
+        Product product =cart.getProduct();
+        product.setStock(product.getStock() - cart.getQuantity());
+        productService.saveProduct(product);
+// =============================================
+
         ProductOrder  order=new ProductOrder();
         order.setOrderId(UUID.randomUUID().toString());
         order.setOrderDate(LocalDate.now());
@@ -84,6 +91,10 @@ public class OrderServiceImpl implements OrderService{
         order.setOrderDate(LocalDate.now());
        //here we set about the product 
             Product product= productService.getProductById(orderRequest.getProductId());
+            // reduce the product stock ===============
+          product.setStock(product.getStock()-1);
+          productService.saveProduct(product);
+          // =====================
         order.setProduct(product);
         order.setPrice(product.getDiscountPrice());
         order.setQuentity(1);

@@ -9,68 +9,125 @@
 
 <body>
     <section>
-        <div class="container-fluid mt-5 p-5">
+        <div class="container-fluid  cart-fluid">
             <div class="card shadow-sm bg-body-tertiary rounded">
-            <div class="card-header text-center">
-                <p class="fs-4">Cart Page</p>
-                <th:block th:if="${session.succMsg}">
-                    <p class="text-success fw-bold">[[${session.succMsg}]]</p>
-                    <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
-                </th:block>
-            
-                <th:block th:if="${session.errorMsg}">
-                    <p class="text-danger fw-bold">[[${session.errorMsg}]]</p>
-                    <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
-                </th:block>
-            </div>
-            <div class="card-body">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Sl No</th>
-                            <th scope="col">Image</th>
-                            <th scope="col">Product Name</th>
-                            <th scope="col">Price</th>
-                            <th scope="col" class="text-center">Quentity</th>
-                            <th scope="col">Total Price</th>
-                            <th scope="col"></th>
+                <div class="card-header text-center">
+                    <p class="cart-heading">Cart Page</p>
+                    <th:block th:if="${session.succMsg}">
+                        <p class="text-success fw-bold">[[${session.succMsg}]]</p>
+                        <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+                    </th:block>
 
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="cart,c:${carts}">  
-                            <!-- here p is the object , where all the attribure store, but  c is use for store count -->
-                            <th scope="row">[[${c.count}]]</th>
-                            <td><img th:src="@{'/img/products/'+${cart.product.imageName}}" alt="" width="50px" height="50px"></td>
-                            <td>[[${cart.product.title}]]</td>
-                            <td></i>[[${cart.product.discountPrice}]]</td>
-                            <td class="text-center">
-                                <a th:href="@{'/user/cartQuantityUpdate?sy=de&cid='+${cart.pid}}">
-                                    <i class="fa-solid fa-minus"></i></a> 
+                    <th:block th:if="${session.errorMsg}">
+                        <p class="text-danger fw-bold">[[${session.errorMsg}]]</p>
+                        <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+                    </th:block>
+                </div>
+                <div class="card-body card-body-high">
+                    <table class="table cart-table">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>Image</th>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th>Total Price</th>
+                                <th></th>
+                            </tr>
+                        </thead>
 
-                                [ [[${cart.quantity}]] ] 
+                        <tbody>
+                            <tr th:each="cart,c:${carts}">
+                                <th scope="row" data-label="Sl No">[[${c.count}]]</th>
 
-                                <a  th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
-                                    <i class="fa-solid fa-plus"></i></a></td>
+                                <td data-label="Image">
+                                    <img th:src="@{'/img/products/'+${cart.product.imageName}}" width="50" height="50">
+                                </td>
 
-                            <td>[[${cart.totalPrice}]]</td>
-                                                       
-                            <td><a th:href="@{'/user/delete-cart-item?cid='+${cart.pid}}" class="text-danger"><i class="fa-solid fa-xmark"></i></a></td>
-                            
-                        </tr>
-                        <tr>
-                            <td colspan="4"></td>
-                            <td class="fw-bold">Total Price</td>
-                            <td class="fw-bold">&#8377;[[${totalOrderPrice}]]</td>
-                        </tr>
-                       
-                    </tbody>
-                </table>
-                <div class="text-center">
+                                <td data-label="Product">
+                                    [[${cart.product.title}]]
+                                </td>
+
+                                <td data-label="Price">
+                                    ₹ [[${cart.product.discountPrice}]]
+                                </td>
+
+                                <td data-label="Quantity" class="text-center">
+                                    <a th:href="@{'/user/cartQuantityUpdate?sy=de&cid='+${cart.pid}}">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </a>
+
+                                    <span class="mx-1">[[${cart.quantity}]]</span>
+
+                                    <a th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </a>
+                                </td>
+
+                                <td data-label="Total">
+                                    ₹ [[${cart.totalPrice}]]
+                                </td>
+
+                                <td data-label="Remove">
+                                    <a th:href="@{'/user/delete-cart-item?cid='+${cart.pid}}" class="text-danger">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr class="cart-total-row">
+                                <td colspan="4"></td>
+                                <td class="fw-bold">Total Price</td>
+                                <td class="fw-bold">₹ [[${totalOrderPrice}]]</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="text-center">
+                        <a href="/user/orders" class="btn btn-warning">proceed Payment</a>
+                    </div>
+                </div>
+              <div class="card-body card-new">
+                <div class="card-container" th:each="cart,c:${carts}">
+                    <!-- cart-img -->
+                    <div class="card-img">
+                      <img th:src="@{'/img/products/'+${cart.product.imageName}}" width="50" height="50">
+                    </div>
+                    <!-- cart-dtls -->
+                    <div class="cart-dtls">
+                        <div class="cart-title cart-price"><span>Title:</span> <span > [[${cart.product.title}]]</span></div>
+                        <div class="cart-price"><span>Price:</span>   <span >₹ [[${cart.totalPrice}]]</span></div>
+                        <div class="cart-quantity cart-price"><span>Quantity: </span> 
+                            <a th:href="@{'/user/cartQuantityUpdate?sy=de&cid='+${cart.pid}}">
+                                        <i class="fa-solid fa-minus "></i>
+                            </a>
+                            <span class="mx-1">[[${cart.quantity}]]</span>
+                            <a th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
+                                <i class="fa-solid fa-plus"></i>
+                            </a>
+                        </div>
+                        <div class="cart-delete  text-dark">
+                            <a th:href="@{'/user/delete-cart-item?cid='+${cart.pid}}" class="text-danger">
+                                        <i class="fa-solid fa-xmark text-dark"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="cart-total-row card-total ">
+                    <td></td>
+                    <td>Total Price: </td>
+                    <td>₹ [[${totalOrderPrice}]]</td>
+                    <td></td>
+                </div>
+                <div class="text-center mt-3">
                     <a href="/user/orders" class="btn btn-warning">proceed Payment</a>
                 </div>
+
+              </div> 
+
             </div>
-        </div>
         </div>
     </section>
 </body>

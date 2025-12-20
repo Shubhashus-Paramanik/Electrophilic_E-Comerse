@@ -1,6 +1,29 @@
+// user drop down menu
+function toggleUserMenu(e) {
+  e.stopPropagation();
+  const dropdown = e.currentTarget.closest('.user-dropdown');
+  dropdown.classList.toggle('open');
+}
+
+// close when clicking outside
+document.addEventListener('click', function () {
+  document.querySelectorAll('.user-dropdown.open')
+    .forEach(d => d.classList.remove('open'));
+});
+
+
+// filter drop down
+function toggleFilter(header) {
+  const parent = header.closest('.filter-dropdown');
+  parent.classList.toggle('open');
+}
+
+
+
 /* ============================================
    CUSTOM VALIDATION METHODS
    ============================================ */
+
 jQuery.validator.addMethod('lettersonly', function(value, element) {
     return /^[^-\s][a-zA-Z_\s-]+$/.test(value);
 });
@@ -296,7 +319,7 @@ function loadMoreTrendingProducts() {
             if (data && data.length > 0) {
                 var container = document.getElementById('trendingProductsContainer');
                 data.forEach(function(product) {
-                    var html = '<div class="col-6 col-sm-6 col-md-4 col-lg-5th">' +
+                    var html = '<div class="col-4 col-sm-4 col-md-3 col-lg-2">' +
                         '<div class="card shadow-sm p-3 mb-4 bg-body-tertiary rounded border">' +
                         '<a href="/product/' + product.id + '" class="text-decoration-none">' +
                         '<div class="card-body text-center">' +

@@ -8,10 +8,10 @@
 </head>
 
 <body>
-    <section>
-        <div class="container-fluid" style="margin-top: 80px;">
+    <section >
+        <div class="container-fluid" >
 
-            <div class="col-md-12 p-5 shadow-sm bg-body-tertiary rounded">
+            <div class="col-md-12 view_product-col shadow-sm bg-body-tertiary rounded">
                 <div class="row ">
                     <th:block th:if="${session.succMsg}">
                         <p class="text-success alert alert-success text-center" role="alert">[[${session.succMsg}]]</p>
@@ -24,12 +24,11 @@
                         <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
                     </th:block>
 
-                    <div class="col-md-6 pe-5 ps-5 text-center" >
-                        <img id="mainProductImage" th:src="@{'/img/products/'+${product.imageName}}" alt="" width="300px" height="350px" 
-                        style="border: 1px solid green;" class="mb-3">
+                    <div class="col-md-6  text-center view_image_product" >
+                        <img id="mainProductImage" th:src="@{'/img/products/'+${product.imageName}}" alt="">
                     
                         <div class="row justify-content-center">
-                            <div class="d-flex justify-content-center" style="gap:0.5rem;">
+                            <div class="d-flex justify-content-center">
                                 <!-- Secondary Images Thumbnails -->
                                  <th:block th:if="${product.imageName != null && product.imageName != ''}">
                                     <img class="product-thumb cursor-pointer" th:src="@{'/img/products/'+${product.imageName}}" alt="Product Image 1" 
@@ -60,8 +59,8 @@
 
 
 
-                    <div class="col-md-6 ps-5">
-                        <p class="fs-4">[[${product.title}]]</p>
+                    <div class="col-md-6  product-title">
+                        <p class="product-title-p">[[${product.title}]]</p>
                       
                         <!-- <p>
                             <span class="fw-bold">Description:</span> <br>
@@ -81,27 +80,14 @@
                             <!-- <br> Category: [[${product.category}]]<br> -->
                             <!-- Policy : 7 Days Replacement & Return -->
                         </p>
-                        <p class="fs-5 fw-bold">
-                            Price :&nbsp; &nbsp; &nbsp; &nbsp; <i class="fas fa-rupee-sign"></i>
+                        <p class="fw-bold">
+                            Price :&nbsp;<i class="fas fa-rupee-sign"></i>
                            &#8377;[[${product.discountPrice}]]
                             <span class="fs-6 text-decoration-line-through text-secondary">[[${product.price}]]</span>
                             <span class="fs-6 text-success">[[${product.discount}]]% off</span>
                         </p>
 
-                        <div class="row">
-                            <div class="col-md-4 text-success text-center p-2">
-                                <i class="fas fa-money-bill-wave fa-2x"></i>
-                                <p>Cash on delivary not available</p>
-                            </div>
-                            <div class="col-md-4 text-danger text-center p-2">
-                                <i class="fas fa-undo-alt fa-2x"></i>
-                                <p>Return not available</p>
-                            </div>
-                            <div class="col-md-4 text-primary text-center p-2">
-                                <i class="fas fa-truck-moving fa-2x"></i>
-                                <p>Free Shipping above &#8377;999</p>
-                            </div>
-                        </div>
+                        
                         <th:block th:if="${product.stock > 0}">
                            <div class="row ">
                              <th:block th:if="${user==null}">
@@ -114,18 +100,36 @@
                             <div class="row">
                             <th:block th:unless="${user==null}">
                                 <a th:href="@{'/user/addCart?pid='+${product.id}+'&uid='+${user.id}}"
-                                    class="btn btn-warning col-md-4 me-3">Add to Cart</a>
+                                    class="btn btn-warning col-md-4 me-3 mb-3">Add to Cart</a>
                             </th:block>
                             <th:block th:unless="${user==null}">
                                 <a th:href="@{'/user/orders-now?pid='+${product.id}}"
-                                    class="btn btn-primary col-md-4 ">Buy Now</a>
+                                    class="btn btn-primary col-md-4 mb-3">Buy Now</a>
                             </th:block>
                             </div>
                         </th:block>
 
                         <th:block th:unless="${product.stock > 0}">
-                            <a href="login.jsp" class="btn text-white btn-warning col-md-12">Out of Stock</a>
+                            <!-- when the product not avaiable the this button not work -->
+                            <a href="" class="btn text-white btn-warning col-md-12">Out of Stock</a>
                         </th:block>
+                        <div class="info-strip">
+                            <div class="info-item cod">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                                <span>Cash on delivery not available</span>
+                            </div>
+                        
+                            <div class="info-item return">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Return not available</span>
+                            </div>
+                        
+                            <div class="info-item shipping">
+                                <i class="fa-solid fa-truck"></i>
+                                <span>Free Shipping above ₹999</span>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
@@ -144,19 +148,7 @@
                      </li>
                     </ul>
                     <div class="tab-content">
-                         <!-- <div class="tab-pane fade show active p-3" id="description">
-                           <p>[[${product.getDescription()}]]</p>
-                           
-                         </div>
-                       
-                         <div class="tab-pane fade p-3" id="specification">
-                           <p>[[${product.getSpecification()}]]</p>
-                         </div>
-                       
-                         <div class="tab-pane fade p-3" id="warranty">
-                           <p>[[${product.getWarranty()}]]</p>
-                         </div>
-                        -->
+                        
                         <div class="tab-pane fade show active p-3" id="description">
                             <div style="white-space: pre-line;" th:text="${product.description}"></div>
                         </div>
@@ -178,152 +170,69 @@
         </div>
 
         <!-- Related Products Section -->
-        <div class="container-fluid card-sh mt-5 mb-5">
+        <div class="container-fluid card-sh related-product">
             <div class="row">
                 <div class="col-md-12">
-                    <h2 class="text-center mb-4" style="color: #0d6efd; font-weight:200;font-size: 22px;">
+                    <h2 class="text-center mb-4">
                         <i class="fas fa-link"></i> Related Products
                     </h2>
                 </div>
             </div>
 
             <th:block th:if="${relatedProducts != null && relatedProducts.size() > 0}">
-                <div class="row">
+                <div class="row g-3 related-products">
                     <th:block th:each="rp : ${relatedProducts}">
-                        <!-- <div class="col-md-4 col-sm-6 col-12 mb-4"> -->
-                            <!-- here i add width 20% -->
-                         <div class="col-md-3" style="width: 20%;">
-                            <div class="card shadow-sm border-1 h-100 position-relative"
-                                style="transition: all 0.3s ease-in-out; border-radius: 12px; overflow: hidden;">
-                                
-                                <!-- Product Image -->
-                                <div style="position: relative; overflow: hidden; height: 200px; ">
-                                    <div class="p-2 text-center">
-                                        <img th:src="@{'/img/products/'+${rp.imageName}}" alt="[[${rp.title}]]"
-                                        style="width: 90%; height: 70%; object-fit: cover; transition: transform 0.3s ease-in-out;">
-                                    </div>
-                                    
-                                    <!-- NEW Badge -->
-                                    <!-- <div style="position: absolute; top: 10px; right: 10px; background-color: #ffc107; 
-                                        color: white; padding: 5px 10px; border-radius: 50px; font-size: 12px; font-weight: bold;">
-                                        🆕 NEW
-                                    </div> -->
-                                    
-                                    <!-- Stock Badge -->
-                                    <th:block th:if="${rp.stock > 0}">
-                                        <span style="position: absolute; bottom: 10px; left: 10px; background-color: #198754; 
-                                            color: white; padding: 5px 10px; border-radius: 50px; font-size: 12px;">
-                                            In Stock
-                                        </span>
-                                    </th:block>
-                                    <th:block th:unless="${rp.stock > 0}">
-                                        <span style="position: absolute; bottom: 10px; left: 10px; background-color: #dc3545; 
-                                            color: white; padding: 5px 10px; border-radius: 50px; font-size: 12px;">
-                                            Out of Stock
-                                        </span>
-                                    </th:block>
+                        <div class="col-6 col-sm-4 col-md-3 col-lg-2 related-p">
+                            <div class="card related-card h-100">
+                
+                                <!-- IMAGE -->
+                                <div class="related-img-wrapper">
+                                    <img th:src="@{'/img/products/'+${rp.imageName}}" alt="[[${rp.title}]]">
+                
+                                    <!-- STOCK BADGE -->
+                                    <span th:class="${rp.stock > 0} ? 'stock in' : 'stock out'">
+                                        [[${rp.stock > 0 ? 'In Stock' : 'Out of Stock'}]]
+                                    </span>
                                 </div>
-
-                                <!-- Product Info -->
+                
+                                <!-- BODY -->
                                 <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title " style=" font-size: medium; color: #333; 
-                                        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                        [[${rp.title}]]
-                                    </h5>
-                                    
-                                    <p class="text-muted small mb-1" style="min-height: 20px;">
-                                        [[${#strings.abbreviate(rp.description, 60)}]]
-                                    </p>
-
-                                    <!-- Price Section -->
-                                    <div class="mb-3">
-                                        <p style="font-size: 18px; font-weight: bold; color: #0d6efd;">
-                                            <i class="fas fa-rupee-sign"></i> &#8377;[[${rp.discountPrice}]]
-                                            <span style="font-size: 14px; text-decoration: line-through; color: #999; margin-left: 8px;">
-                                                &#8377;[[${rp.price}]]
-                                            </span>  
-                                            &nbsp;
-                                            <th:block th:if="${rp.discount > 0}">
-                                            <span style="background-color: #28a745; color: white; padding: 3px 8px; border-radius: 20px; 
-                                            font-size: 12px; font-weight: bold;">
+                                    <p class="related-title">[[${rp.title}]]</p>
+                
+                                    <div class="price-box">
+                                        <span class="price">&#8377;[[${rp.discountPrice}]]</span>
+                                        <span class="old">&#8377;[[${rp.price}]]</span>
+                                        <span th:if="${rp.discount > 0}" class="off">
                                             [[${rp.discount}]]% OFF
                                         </span>
-                                        </th:block>
-                                      
-                                        </p>
-                                       
                                     </div>
-
-                                    <!-- Rating -->
-                                    <!-- <div class="mb-3">
-                                        <span style="color: #ffc107;">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star-half-alt"></i>
-                                        </span>
-                                        <span class="small text-muted">(4.5/5)</span>
-                                    </div> -->
-
-                                    <!-- Buttons -->
-                                    <div class="mt-auto">
-                                        <!-- View Details Button -->
-                                        <a th:href="@{'/product/'+${rp.id}}" class="btn btn-primary btn-sm btn-block mb-2"
-                                            style="width: 100%; background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%); 
-                                            border: none; font-weight: 600; transition: all 0.3s ease-in-out;">
-                                            <i class="fas fa-eye"></i> View Details
-                                        </a>
-                                        
-                                        <!-- Add to Cart Button -->
-                                        <th:block th:if="${rp.stock > 0}">
-                                            <th:block th:if="${user==null}">
-                                                <a href="/signin" class="btn btn-success btn-sm btn-block"
-                                                    style="width: 100%; background: linear-gradient(135deg, #198754 0%, #157347 100%); 
-                                                    border: none; font-weight: 600; transition: all 0.3s ease-in-out;">
-                                                    <i class="fas fa-shopping-cart"></i> Add to Cart
-                                                </a>
-                                            </th:block>
-
-                                            <th:block th:unless="${user==null}">
-                                                <a th:href="@{'/user/addCart?pid='+${rp.id}+'&uid='+${user.id}}" 
-                                                    class="btn btn-success btn-sm btn-block"
-                                                    style="width: 100%; background: linear-gradient(135deg, #198754 0%, #157347 100%); 
-                                                    border: none; font-weight: 600; transition: all 0.3s ease-in-out;">
-                                                    <i class="fas fa-shopping-cart"></i> Add to Cart
-                                                </a>
-                                            </th:block>
-                                        </th:block>
-
-                                        <th:block th:unless="${rp.stock > 0}">
-                                            <button class="btn btn-warning btn-sm btn-block" style="width: 100%; 
-                                                background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%); 
-                                                border: none; font-weight: 600; cursor: not-allowed;" disabled>
-                                                <i class="fas fa-ban"></i> Out of Stock
-                                            </button>
-                                        </th:block>
-                                    </div>
+                
+                                    <a th:href="@{'/product/'+${rp.id}}" class="btn btn-primary btn-sm mt-auto">
+                                        View
+                                    </a>
                                 </div>
+                
                             </div>
                         </div>
                     </th:block>
                 </div>
-            </th:block>
-
-            <!-- No Related Products Message -->
-            <th:block th:if="${relatedProducts == null || relatedProducts.size() == 0}">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="alert alert-info text-center" style="border-radius: 12px; background: linear-gradient(135deg, #e7f3ff 0%, #f0f8ff 100%); 
-                            border: 2px solid #0d6efd; color: #0d6efd;">
-                            <i class="fas fa-info-circle"></i> No related products available at the moment.
+                
+                </th:block>
+                
+                <!-- No Related Products Message -->
+                <th:block th:if="${relatedProducts == null || relatedProducts.size() == 0}">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="alert alert-info text-center" style="border-radius: 12px; background: linear-gradient(135deg, #e7f3ff 0%, #f0f8ff 100%); 
+                                            border: 2px solid #0d6efd; color: #0d6efd;">
+                                <i class="fas fa-info-circle"></i> No related products available at the moment.
+                            </div>
                         </div>
                     </div>
+                </th:block>
                 </div>
-            </th:block>
-        </div>
-    </section>
-    
-</body>
-
-</html>
+                </section>
+                
+                </body>
+                
+                </html>

@@ -9,82 +9,138 @@
 
 <body>
     <section>
-        <div class="container-fluid mt-5 p-3">
-           <div class="row">
-            <p class="text-center fs-3 mt-2">All Orders</p>
-        <hr>
-<a href="/admin/" class="text-decoration-none"><i class="fa-solid fa-backward"></i>Back</a>
+        <div class="container-fluid p-3">
+            <div class="row">
+                <p class="text-center fs-3 mt-2">All Products</p>
+                <hr>
+                <a href="/admin/" class="text-decoration-none"><i class="fa-solid fa-backward"></i>Back</a>
 
-        <th:block th:if="${session.succMsg}">
-          <p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
-          <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
-        </th:block>
+                <th:block th:if="${session.succMsg}">
+                    <p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
+                    <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+                </th:block>
 
-        <th:block th:if="${session.errorMsg}">
-          <p class="text-danger fw-bold text-center">[[${session.errorMsg}]]</p>
-          <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
-        </th:block>
+                <th:block th:if="${session.errorMsg}">
+                    <p class="text-danger fw-bold text-center">[[${session.errorMsg}]]</p>
+                    <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+                </th:block>
 
-        <div class="col-md-4 p-3">
+                <div class="col-md-4 p-3">
 
-          <form action="/admin/search-product" method="get">
-  <div class="row">
-    <div class="col">
-      <input type="text" name="productId" class="form-control" placeholder="Enter Order ID / Status / Product ID">
-    </div>
-    <div class="col">
-      <button class="btn btn-primary">Search</button>
-    </div>
-  </div>
-</form>
-
-
-        </div>
+                    <form action="/admin/search-product" method="get">
+                        <div class="row">
+                            <div class="col">
+                                <input type="text" name="productId" class="form-control"
+                                    placeholder="Enter Order ID / Status / Product ID">
+                            </div>
+                            <div class="col">
+                                <button class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+                    </form>
 
 
-           
-      
-            <div class="p-3 ">
-                <table class="table table-bordered">
-                    <thead class="table-primary">
-                        <tr>
-                            <th scope="col">Sl No</th>
-                            <th scope="col">Product Id</th>
-                            <th scope="col">Image</th>
-                            <th scope="col">Title</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Price</th>
-                            <th scope="col">Discount</th>
-                            <th scope="col">Discount Price</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Stock</th>
-                            <th scope="col">Action</th>
+                </div>
 
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="p,c:${products}">  
-                            <!-- here p is the object , where all the attribure store, but  c is use for store count -->
-                            <th scope="row">[[${c.count}]]</th>
-                            <td>[[${p.id}]]</td>
-                            <td><img th:src="@{'/img/products/'+${p.imageName}}" alt="" width="50px" height="50px"></td>
-                            <td>[[${p.title}]]</td>
-                            <td>[[${p.category}]]</td>
-                            <td>[[${p.price}]]</td>
-                            <td>[[${p.discount}]]</td>
-                            <td>[[${p.discountPrice}]]</td>
-                            <td>[[${p.isActive}]]</td>
-                            <td>[[${p.stock}]]</td>
-                            <td>
-                                <a th:href="@{'/admin/editProduct/'+${p.id}}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen-to-square"></i>Edit</a>
-                                <a th:href="@{'/admin/deleteProduct/'+${p.id}}" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash-can"></i>Delete</a>
-                            </td>
-                        </tr>
-                       
-                    </tbody>
-                </table>
-<!-- previous pagination code -->
-                <!-- <div class="row">
+
+
+
+                <div class="p-3 ">
+                    <div class="product-table-desktop">
+                        <table class="table table-bordered">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th scope="col">Sl No</th>
+                                    <th scope="col">Product Id</th>
+                                    <th scope="col">Image</th>
+                                    <th scope="col">Title</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col">Price</th>
+                                    <th scope="col">Discount</th>
+                                    <th scope="col">Discount Price</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Stock</th>
+                                    <th scope="col">Action</th>
+                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p,c:${products}">
+                                    <!-- here p is the object , where all the attribure store, but  c is use for store count -->
+                                    <th scope="row">[[${c.count}]]</th>
+                                    <td>[[${p.id}]]</td>
+                                    <td><img th:src="@{'/img/products/'+${p.imageName}}" alt="" width="50px" height="50px">
+                                    </td>
+                                    <td>[[${p.title}]]</td>
+                                    <td>[[${p.category}]]</td>
+                                    <td>[[${p.price}]]</td>
+                                    <td>[[${p.discount}]]</td>
+                                    <td>[[${p.discountPrice}]]</td>
+                                    <td>[[${p.isActive}]]</td>
+                                    <td>[[${p.stock}]]</td>
+                                    <td>
+                                        <a th:href="@{'/admin/editProduct/'+${p.id}}" class="btn btn-sm btn-primary"><i
+                                                class="fa-solid fa-pen-to-square"></i>Edit</a>
+                                        <a th:href="@{'/admin/deleteProduct/'+${p.id}}" class="btn btn-sm btn-danger"><i
+                                                class="fa-solid fa-trash-can"></i>Delete</a>
+                                    </td>
+                                </tr>
+                    
+                            </tbody>
+                        </table>
+                        </div>
+                        <div class="product-mobile">
+                    
+                            <div class="product-card" th:each="p,c:${products}">
+                    
+                                <div class="product-card-header">
+                                    <span># [[${c.count}]]</span>
+                                    <span class="badge bg-primary">ID: [[${p.id}]]</span>
+                                </div>
+                    
+                                <div class="product-card-body">
+                    
+                                    <div class="product-img">
+                                        <img th:src="@{'/img/products/'+${p.imageName}}" alt="">
+                                    </div>
+                    
+                                    <p><strong>Title:</strong> [[${p.title}]]</p>
+                                    <p><strong>Category:</strong> [[${p.category}]]</p>
+                    
+                                    <p>
+                                        <strong>Price:</strong> ₹ [[${p.price}]] <br>
+                                        <strong>Discount:</strong> [[${p.discount}]]% <br>
+                                        <strong>Discount Price:</strong> ₹ [[${p.discountPrice}]]
+                                    </p>
+                    
+                                    <p>
+                                        <strong>Status:</strong>
+                                        <span class="badge" th:classappend="${p.isActive} ? 'bg-success' : 'bg-danger'">
+                                            [[${p.isActive}]]
+                                        </span>
+                                    </p>
+                    
+                                    <p><strong>Stock:</strong> [[${p.stock}]]</p>
+                    
+                                </div>
+                    
+                                <div class="product-card-actions">
+                                    <a th:href="@{'/admin/editProduct/'+${p.id}}" class="btn btn-sm btn-primary w-100 mb-2">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                                    </a>
+                    
+                                    <a th:href="@{'/admin/deleteProduct/'+${p.id}}" class="btn btn-sm btn-danger w-100">
+                                        <i class="fa-solid fa-trash-can"></i> Delete
+                                    </a>
+                                </div>
+                    
+                            </div>
+                    
+                        </div>
+                    
+                   
+                    <!-- previous pagination code -->
+                    <!-- <div class="row">
                         <div class="col-md-6">Total Product : [[${totalElements}]]</div>
                           <div class="col-md-6">
                             
@@ -113,44 +169,40 @@
                             
                         </div>
                     </div> -->
-            
+
                     <!-- //here is the pagination code  upper code is the previous pagination code-->
                     <div class="row" th:if="${totalPages > 1}">
-    <div class="col-md-6">Total Product : [[${totalElements}]]</div>
+                        <div class="col-md-6">Total Product : [[${totalElements}]]</div>
 
-    <div class="col-md-6">
-        <nav>
-            <ul class="pagination">
+                        <div class="col-md-6">
+                            <nav>
+                                <ul class="pagination">
 
-                <li class="page-item" th:classappend="${isFirst}? 'disabled':''">
-                    <a class="page-link"
-                       th:href="@{'/admin/products?pageNo='+${pageNo-1}}">
-                        &laquo;
-                    </a>
-                </li>
+                                    <li class="page-item" th:classappend="${isFirst}? 'disabled':''">
+                                        <a class="page-link" th:href="@{'/admin/products?pageNo='+${pageNo-1}}">
+                                            &laquo;
+                                        </a>
+                                    </li>
 
-                <li th:each="i:${#numbers.sequence(1,totalPages)}"
-                    class="page-item"
-                    th:classappend="${pageNo+1==i}?'active':''">
-                    <a class="page-link"
-                       th:href="@{'/admin/products?pageNo='+${i-1}}">[[${i}]]</a>
-                </li>
+                                    <li th:each="i:${#numbers.sequence(1,totalPages)}" class="page-item"
+                                        th:classappend="${pageNo+1==i}?'active':''">
+                                        <a class="page-link" th:href="@{'/admin/products?pageNo='+${i-1}}">[[${i}]]</a>
+                                    </li>
 
-                <li class="page-item" th:classappend="${isLast}? 'disabled':''">
-                    <a class="page-link"
-                       th:href="@{'/admin/products?pageNo='+${pageNo+1}}">
-                        &raquo;
-                    </a>
-                </li>
-            </ul>
-        </nav>
-    </div>
-</div>
+                                    <li class="page-item" th:classappend="${isLast}? 'disabled':''">
+                                        <a class="page-link" th:href="@{'/admin/products?pageNo='+${pageNo+1}}">
+                                            &raquo;
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
 
                 </div>
-            
-       
-        </div>
+
+
+            </div>
         </div>
     </section>
 </body>

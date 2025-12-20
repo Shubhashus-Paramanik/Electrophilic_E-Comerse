@@ -9,7 +9,7 @@
 
 <body>
     <section>
-        <div class="container-fluid p-5 mt-5">
+        <div class="container-fluid p-5">
             <div class="row">
                 <div class="col-md-3">
                     <div class="card shadow-sm bg-body-tertiary rounded">
@@ -64,35 +64,67 @@
                     <div class="card shadow-sm bg-body-tertiary rounded">
                         <div class="card-header text-center fs-4">Category Details</div>
                         <div class="card-body">
-                            <table class="table">
+
+                            <!-- DESKTOP TABLE -->
+                            <div class="category-table">
+                              <table class="table">
                                 <thead>
-                                    <tr>
-                                        <th scope="col">Sl No</th>
-                                        <th scope="col">Category</th>
-                                        <th scope="col">Status</th>
-                                        <th scope="col">Image</th>
-                                        <th scope="col">Action</th>
-                                    </tr>
+                                  <tr>
+                                    <th>Sl No</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Image</th>
+                                    <th>Action</th>
+                                  </tr>
                                 </thead>
                                 <tbody>
-                                    <tr th:each="cat,c:${categorys}">
-                                        <th scope="row">[[${c.count}]]</th>
-                                        <td>[[${cat.name}]]</td>
-                                        <td>[[${cat.isActive}]]</td>
-                                        <td><img th:src="@{'/img/category/'+${cat.imageName}}" 
-                                            alt="cat-img" width="50px" height="50px"></td>
-                                        <td>
-                                            <a th:href="@{'/admin/loadEditCategory/'+${cat.id}}" class="btn btn-primary btn-sm">
-                                                <i class="fa-solid fa-pen-to-square fa-1x"></i>Edit
-                                            </a>
-                                            <a th:href="@{'/admin/deleteCategory/'+${cat.id}}" class="btn btn-danger btn-sm">
-                                                <i class="fa-solid fa-trash fa-1x"></i>Delete
-                                            </a>
-                                        </td>
-                                    </tr>
-
+                                  <tr th:each="cat,c:${categorys}">
+                                    <td>[[${c.count}]]</td>
+                                    <td>[[${cat.name}]]</td>
+                                    <td><span class="badge"
+                                        th:classappend="${cat.isActive} ? 'bg-success' : 'bg-warning'">
+                                    [[${cat.isActive} ? 'Active' : 'Inactive']]
+                                  </span></td>
+                                    <td>
+                                      <img th:src="@{'/img/category/'+${cat.imageName}}" width="50">
+                                    </td>
+                                    <td>
+                                      <a th:href="@{'/admin/loadEditCategory/'+${cat.id}}"
+                                         class="btn btn-primary btn-sm">Edit</a>
+                                      <a th:href="@{'/admin/deleteCategory/'+${cat.id}}"
+                                         class="btn btn-danger btn-sm">Delete</a>
+                                    </td>
+                                  </tr>
                                 </tbody>
-                            </table>
+                              </table>
+                            </div>
+                            <!-- MOBILE CARDS -->
+                            <div class="category-mobile">
+                              <div class="category-card" th:each="cat,c:${categorys}">
+                                <div class="category-card-header">
+                                  <span># [[${c.count}]]</span>
+                                  <span class="badge"
+                                        th:classappend="${cat.isActive} ? 'bg-success' : 'bg-warning'">
+                                    [[${cat.isActive} ? 'Active' : 'Inactive']]
+                                  </span>
+                                </div>
+                            
+                                <div class="category-card-body">
+                                  <img th:src="@{'/img/category/'+${cat.imageName}}" alt="">
+                                  <p class="name">[[${cat.name}]]</p>
+                                </div>
+                            
+                                <div class="category-card-actions">
+                                  <a th:href="@{'/admin/loadEditCategory/'+${cat.id}}"
+                                     class="btn btn-primary btn-sm">Edit</a>
+                                  <a th:href="@{'/admin/deleteCategory/'+${cat.id}}"
+                                     class="btn btn-danger btn-sm">Delete</a>
+                                </div>
+                              </div>
+                            </div>
+
+
+                            
                               <div class="row">
                         <div class="col-md-6">Total Category : [[${totalElements}]]</div>
                           <div class="col-md-6">

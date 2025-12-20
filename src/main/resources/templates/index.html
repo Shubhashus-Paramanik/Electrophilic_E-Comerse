@@ -8,7 +8,7 @@
 <body>
 <section>
      <!-- START CATEGORY SECTION -->
-    <div class="section-bg shadow-sm bg-body-tertiary rounded ">
+     <div class="section-bg shadow-sm bg-body-tertiary rounded ">
         <div class="container container-start">
             <h2 class="section-title" style="font-size: medium;">📦Shop by Category</h2>
     <div class="category-scroll d-flex flex-nowrap overflow-auto pb-2">
@@ -31,6 +31,7 @@
         </div>
     </div>
     <!-- END CATEGORY SECTION -->
+    <!-- END CATEGORY SECTION -->
     <!-- START HERO SLIDER (banners-only) -->
     <th:block th:if="${banners != null and !#lists.isEmpty(banners)}">
         <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
@@ -39,7 +40,7 @@
                 th:data-bs-slide-to="${stat.index}" th:classappend="${stat.index == 0 ? 'active' : ''}" th:attr="aria-label=${'Slide ' + (stat.index + 1)}">
             </button>
             </div>
-            <div class="carousel-inner" style="border-radius: 12px; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,0.2);">
+            <div class="carousel-inner" >
                 <div th:each="b,stat : ${banners}" th:class="${stat.index == 0 ? 'carousel-item active' : 'carousel-item'}">
                     <img th:src="@{'/img/banner/' + ${b.imageName}}" class="d-block w-100" th:alt="${b.name}" height="250px" object-fit-cover>
                 </div>
@@ -65,15 +66,15 @@
             Latest Product
         </p>
        
-         <div class="col-6 col-sm-6 col-md-4 col-lg-5th" th:each="p:${products}">
+         <div class="col-4 col-sm-4 col-md-3 col-lg-2" th:each="p:${products}">
             <div class="card  shadow-sm p-3 mb-4 bg-body-tertiary rounded border">
               <a th:href="@{'/product/'+${p.id}}" class="text-decoration-none ">
                 <div class="card-body text-center">
                     <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="..." 
                     width="65%" height="140px">
-                  <p class="text-center mt-3 mb-1 text-dark" style="font-family: Zalando Sans SemiExpanded,
+                  <p class="text-center text-dark latest-p" style="font-family: Zalando Sans SemiExpanded,
                    sans-serif;">[[${p.title}]]</p>
-                  <h6 style="font-family:Sans SemiExpanded, sans-serif;" class="text-success">
+                  <h6 style="font-family:Sans SemiExpanded, sans-serif;" class="text-success from-price">
                     From &#8377;[[${p.price}]]</h6>
                 </div>
              </a>
@@ -92,13 +93,12 @@
             </p>
         
             <div id="trendingProductsContainer" class="row">
-                <div class="col-6 col-sm-6 col-md-4 col-lg-5th" th:each="p:${trendingProducts}">
+                <div class="col-4 col-sm-4 col-md-3 col-lg-2" th:each="p:${trendingProducts}">
                     <div class="card  shadow-sm p-3 mb-4 bg-body-tertiary rounded border">
                     <a th:href="@{'/product/'+${p.id}}" class="text-decoration-none ">
                         <div class="card-body text-center">
-                            <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="..." 
-                            width="65%" height="140px">
-                        <p class="text-center mt-3 mb-1 text-dark" style="font-family: Zalando Sans SemiExpanded,
+                            <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="...">
+                        <p class="text-center mt-3 mb-1 text-dark latest-p" style="font-family: Zalando Sans SemiExpanded,
                         sans-serif;">[[${p.title}]]</p>
                         <h6 style="font-family:Sans SemiExpanded, sans-serif;" class="text-success">
                             From &#8377;[[${p.price}]]</h6>

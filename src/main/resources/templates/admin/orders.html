@@ -9,12 +9,12 @@
 
 <body>
   <section>
-    <div class="container-fluid mt-5 p-2">
+    <div class="container-fluid p-2">
 
       <div class="row">
         <p class="text-center fs-3 mt-2">All Orders</p>
         <hr>
-<a href="/admin/" class="text-decoration-none"><i class="fa-solid fa-backward"></i>Back</a>
+        <a href="/admin/" class="text-decoration-none"><i class="fa-solid fa-backward"></i>Back</a>
 
         <th:block th:if="${session.succMsg}">
           <p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
@@ -42,7 +42,7 @@
         </div>
 
         <div class="col-md-12 ps-4 pe-4">
-          <table class="table table-bordered">
+          <table class="table table-bordered orders-table">
             <thead class="table-primary">
               <tr>
                 <th scope="col">Order Id</th>
@@ -60,85 +60,86 @@
 
               <th:block th:if="${srch}">
                 <th:block th:if="${orderDtls!=null}">
-                <tr >
-                <th scope="row">[[${orderDtls.orderId}]]</th>
-                <td>[[${orderDtls.product.id}]]</td>
-                <td>
-                  Name: [[${orderDtls.orderAddress.firstName}]] <br>
-                  Email: [[${orderDtls.orderAddress.email}]] <br>
-                  Mobile No: [[${orderDtls.orderAddress.mobileNo}]] <br>
-                  Address: [[${orderDtls.orderAddress.address}]] <br>
-                  Landmark: [[${orderDtls.orderAddress.landmark}]] <br>
-                  City: [[${orderDtls.orderAddress.city}]] <br>
-                  State: [[${orderDtls.orderAddress.state}]], [[${orderDtls.orderAddress.pincode}]]
+                  <tr>
+                    <th scope="row">[[${orderDtls.orderId}]]</th>
+                    <td>[[${orderDtls.product.id}]]</td>
+                    <td>
+                      Name: [[${orderDtls.orderAddress.firstName}]] <br>
+                      Email: [[${orderDtls.orderAddress.email}]] <br>
+                      Mobile No: [[${orderDtls.orderAddress.mobileNo}]] <br>
+                      Address: [[${orderDtls.orderAddress.address}]] <br>
+                      Landmark: [[${orderDtls.orderAddress.landmark}]] <br>
+                      City: [[${orderDtls.orderAddress.city}]] <br>
+                      State: [[${orderDtls.orderAddress.state}]], [[${orderDtls.orderAddress.pincode}]]
 
-                </td>
-                <td>[[${orderDtls.orderDate}]]</td>
-                <td>[[${orderDtls.product.title}]]</td>
-                <td>Quantity : [[${orderDtls.quentity}]] <br> Price : [[${orderDtls.quentity}]] <br> Total Price : [[${orderDtls.quentity *
-                  orderDtls.price}]]</td>
-                <td>[[${orderDtls.status}]]</td>
-                <td>
-                  <form action="/admin/update-order-status" method="post">
-                    <div class="row">
-                      <div class="col">
-                        <select name="st" class="form-control">
-                          <option value="">--select--</option>
-                          <option value="1">In Progress</option>
-                          <option value="2">Order Received</option>
-                          <option value="3">product Packed</option>
-                          <option value="4">Out for Delivery</option>
-                          <option value="5">Delivered</option>
-                          <option value="6">Cancelled</option>
-
-
-                        </select>
-                      </div>
-                      <input type="hidden" th:value="${orderDtls.id}" name="id">
-                      <div class="col">
-                        <th:block th:if="${orderDtls.status=='Cancelled' || orderDtls.status=='Delivered'}">
-                         <button class="btn btn-primary btn-sm col disabled">Update</button>
+                    </td>
+                    <td>[[${orderDtls.orderDate}]]</td>
+                    <td>[[${orderDtls.product.title}]]</td>
+                    <td>Quantity : [[${orderDtls.quentity}]] <br> Price : [[${orderDtls.quentity}]] <br> Total Price :
+                      [[${orderDtls.quentity *
+                      orderDtls.price}]]</td>
+                    <td>[[${orderDtls.status}]]</td>
+                    <td>
+                      <form action="/admin/update-order-status" method="post">
+                        <div class="row">
+                          <div class="col">
+                            <select name="st" class="form-control">
+                              <option value="">--select--</option>
+                              <option value="1">In Progress</option>
+                              <option value="2">Order Received</option>
+                              <option value="3">product Packed</option>
+                              <option value="4">Out for Delivery</option>
+                              <option value="5">Delivered</option>
+                              <option value="6">Cancelled</option>
 
 
-                        </th:block>
-                        <th:block th:unless="${orderDtls.status=='Cancelled' || orderDtls.status =='Delivered'}">
-                          <button class="btn btn-sm btn-primary">Update</button>
-                        </th:block>
-                      </div>
-                    </div>
-                  </form>
-                </td>
+                            </select>
+                          </div>
+                          <input type="hidden" th:value="${orderDtls.id}" name="id">
+                          <div class="col">
+                            <th:block th:if="${orderDtls.status=='Cancelled' || orderDtls.status=='Delivered'}">
+                              <button class="btn btn-primary btn-sm col disabled">Update</button>
 
-              </tr>
-              </th:block>
-              <th:block th:unless="${orderDtls!=null}">
-                <p class="fs-3 text-center text-danger"> [[${errorMsg}]] </p>
-              </th:block>
+
+                            </th:block>
+                            <th:block th:unless="${orderDtls.status=='Cancelled' || orderDtls.status =='Delivered'}">
+                              <button class="btn btn-sm btn-primary">Update</button>
+                            </th:block>
+                          </div>
+                        </div>
+                      </form>
+                    </td>
+
+                  </tr>
+                </th:block>
+                <th:block th:unless="${orderDtls!=null}">
+                  <p class="fs-3 text-center text-danger"> [[${errorMsg}]] </p>
+                </th:block>
               </th:block>
 
               <th:block th:unless="${srch}">
                 <tr th:each="o:${orders}">
-                <th scope="row">[[${o.orderId}]]</th>
-                <td>[[${o.product.id}]]</td>
-                <td>
-                  Name: [[${o.orderAddress.firstName}]] <br>
-                  Email: [[${o.orderAddress.email}]] <br>
-                  Mobile No: [[${o.orderAddress.mobileNo}]] <br>
-                  Address: [[${o.orderAddress.address}]] <br>
-                  Landmark: [[${o.orderAddress.landmark}]] <br>
-                  City: [[${o.orderAddress.city}]] <br>
-                  State: [[${o.orderAddress.state}]], [[${o.orderAddress.pincode}]]
+                  <th scope="row">[[${o.orderId}]]</th>
+                  <td>[[${o.product.id}]]</td>
+                  <td>
+                    Name: [[${o.orderAddress.firstName}]] <br>
+                    Email: [[${o.orderAddress.email}]] <br>
+                    Mobile No: [[${o.orderAddress.mobileNo}]] <br>
+                    Address: [[${o.orderAddress.address}]] <br>
+                    Landmark: [[${o.orderAddress.landmark}]] <br>
+                    City: [[${o.orderAddress.city}]] <br>
+                    State: [[${o.orderAddress.state}]], [[${o.orderAddress.pincode}]]
 
-                </td>
-                <td>[[${o.orderDate}]]</td>
-                <td>[[${o.product.title}]]</td>
-                <td>Quantity : [[${o.quentity}]] <br> Price : [[${o.price}]] <br> Total Price : [[${o.quentity *
-                  o.price}]]<br> Fees : 99 <br> [[${o.quentity * o.price}+99 ]] </td>
-                <td>[[${o.status}]]</td>
-                <td>
-                  <form action="/admin/update-order-status" method="post">
-                    <div class="row">
-                      <div class="col">
+                  </td>
+                  <td>[[${o.orderDate}]]</td>
+                  <td>[[${o.product.title}]]</td>
+                  <td>Quantity : [[${o.quentity}]] <br> Price : [[${o.price}]] <br> Total Price : [[${o.quentity *
+                    o.price}]]<br> Fees : 99 <br> [[${o.quentity * o.price}+99 ]] </td>
+                  <td>[[${o.status}]]</td>
+                  <td>
+                    <form action="/admin/update-order-status" method="post">
+
+                      <div class="mb-2">
                         <select name="st" class="form-control " style="cursor: pointer;">
                           <option value="">--select--</option>
                           <option value="1">In Progress</option>
@@ -152,9 +153,9 @@
                         </select>
                       </div>
                       <input type="hidden" th:value="${o.id}" name="id">
-                      <div class="col">
+                      <div>
                         <th:block th:if="${o.status=='Cancelled' || o.status=='Delivered'}">
-                         <button class="btn btn-primary btn-sm col disabled">Update</button>
+                          <button class="btn btn-primary btn-sm col disabled">Update</button>
 
 
                         </th:block>
@@ -162,44 +163,208 @@
                           <button class="btn btn-sm btn-primary">Update</button>
                         </th:block>
                       </div>
-                    </div>
-                  </form>
-                </td>
 
-              </tr>
+                    </form>
+                  </td>
+
+                </tr>
               </th:block>
             </tbody>
           </table>
+
+          <!-- this for future purpose ddevelopment
+<td>
+  <form action="/admin/update-order-status" method="post">
+
+    <div class="mb-2">
+      <select name="st" class="form-control">
+        <option value="">--select--</option>
+        <option value="1">In Progress</option>
+        <option value="2">Order Received</option>
+        <option value="3">Product Packed</option>
+        <option value="4">Out for Delivery</option>
+        <option value="5">Delivered</option>
+        <option value="6">Cancelled</option>
+      </select>
+    </div>
+
+    <input type="hidden" th:value="${orderDtls.id}" name="id">
+
+    <div>
+      <th:block th:if="${orderDtls.status=='Cancelled' || orderDtls.status=='Delivered'}">
+        <button class="btn btn-primary btn-sm w-100" disabled>Update</button>
+      </th:block>
+
+      <th:block th:unless="${orderDtls.status=='Cancelled' || orderDtls.status =='Delivered'}">
+        <button class="btn btn-primary btn-sm w-100">Update</button>
+      </th:block>
+    </div>
+
+  </form>
+</td>
+          
+
+-->
+
+          <!-- MOBILE ORDERS VIEW -->
+          <div class="orders-mobile">
+
+  <!-- MOBILE SEARCH RESULT -->
+  <th:block th:if="${srch and orderDtls != null}">
+    <div class="order-card">
+
+      <div class="order-header">
+        <div>
+          <strong>Order:</strong> [[${orderDtls.orderId}]]
+        </div>
+        <span class="status">[[${orderDtls.status}]]</span>
+      </div>
+
+      <div class="order-body">
+        <p><strong>Product ID:</strong> [[${orderDtls.product.id}]]</p>
+        <p><strong>Product:</strong> [[${orderDtls.product.title}]]</p>
+
+        <p>
+          <strong>Quantity:</strong> [[${orderDtls.quentity}]] <br>
+          <strong>Price:</strong> ₹ [[${orderDtls.price}]] <br>
+          <strong>Fees:</strong> ₹ 99 <br>
+          <strong>Total:</strong>
+          ₹ [[${orderDtls.quentity * orderDtls.price + 99}]]
+        </p>
+
+        <p class="text-muted mb-1">
+          <strong>Date:</strong> [[${orderDtls.orderDate}]]
+        </p>
+
+        <p class="text-muted">
+          <strong>Delivery:</strong><br>
+          [[${orderDtls.orderAddress.firstName}]] <br>
+          [[${orderDtls.orderAddress.address}]],
+          [[${orderDtls.orderAddress.city}]] <br>
+          [[${orderDtls.orderAddress.state}]] -
+          [[${orderDtls.orderAddress.pincode}]] <br>
+          📞 [[${orderDtls.orderAddress.mobileNo}]]
+        </p>
+      </div>
+      <!-- FOOTER (STATUS UPDATE - SEARCH RESULT) -->
+<div class="order-footer">
+  <form action="/admin/update-order-status" method="post">
+
+    <select name="st" class="form-control mb-2">
+      <option value="">--select--</option>
+      <option value="1">In Progress</option>
+      <option value="2">Order Received</option>
+      <option value="3">Packed</option>
+      <option value="4">Out for Delivery</option>
+      <option value="5">Delivered</option>
+      <option value="6">Cancelled</option>
+    </select>
+
+    <input type="hidden" name="id" th:value="${orderDtls.id}">
+
+    <button class="btn btn-primary btn-sm w-100"
+      th:disabled="${orderDtls.status=='Cancelled' || orderDtls.status=='Delivered'}">
+      Update
+    </button>
+
+  </form>
+</div>
+
+      
+
+    </div>
+  </th:block>
+
+  <!-- NORMAL MOBILE LIST (ONLY WHEN NOT SEARCHING) -->
+  <th:block th:unless="${srch}">
+    <div class="order-card" th:each="o:${orders}">
+
+      <div class="order-header">
+        <div>
+          <strong>Order:</strong> [[${o.orderId}]]
+        </div>
+        <span class="status">[[${o.status}]]</span>
+      </div>
+
+      <div class="order-body">
+        <p><strong>Product ID:</strong> [[${o.product.id}]]</p>
+        <p><strong>Product:</strong> [[${o.product.title}]]</p>
+
+        <p>
+          <strong>Quantity:</strong> [[${o.quentity}]] <br>
+          <strong>Price:</strong> ₹ [[${o.price}]] <br>
+          <strong>Fees:</strong> ₹ 99 <br>
+          <strong>Total:</strong> ₹ [[${o.quentity * o.price + 99}]]
+        </p>
+
+        <p class="text-muted mb-1">
+          <strong>Date:</strong> [[${o.orderDate}]]
+        </p>
+
+        <p class="text-muted">
+          <strong>Delivery:</strong><br>
+          [[${o.orderAddress.firstName}]] <br>
+          [[${o.orderAddress.address}]], [[${o.orderAddress.city}]] <br>
+          [[${o.orderAddress.state}]] - [[${o.orderAddress.pincode}]] <br>
+          📞 [[${o.orderAddress.mobileNo}]]
+        </p>
+      </div>
+
+      <div class="order-footer">
+        <form action="/admin/update-order-status" method="post">
+          <select name="st" class="form-control mb-2">
+            <option value="">--select--</option>
+            <option value="1">In Progress</option>
+            <option value="2">Order Received</option>
+            <option value="3">Packed</option>
+            <option value="4">Out for Delivery</option>
+            <option value="5">Delivered</option>
+            <option value="6">Cancelled</option>
+          </select>
+
+          <input type="hidden" name="id" th:value="${o.id}">
+
+          <button class="btn btn-primary btn-sm w-100"
+            th:disabled="${o.status=='Cancelled' || o.status=='Delivered'}">
+            Update
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </th:block>
+
+</div>
+
+
+
           <th:block th:if="${!srch}">
-           <div class="row">
-                        <div class="col-md-6">Total Orders : [[${totalElements}]]</div>
-                          <div class="col-md-6">
-                            
-                            <nav aria-label="Page navigation example">
-                                <ul class="pagination">
-                                    <li class="page-item" th:classappend="${isFirst}? 'disabled':''">
-                                        <a class="page-link" 
-                                         th:href="@{'/admin/orders?pageNo='+${pageNo-1}}" 
-                                        aria-label="Previous">
-                                            <span aria-hidden="true">&laquo;</span>
-                                        </a>
-                                    </li>
-                                    <li th:each="i:${#numbers.sequence(1,totalPages)}" 
-                                    class="page-item" th:classappend="${pageNo+1==i}?'active':''">
-                                        <a class="page-link" th:href="@{'/admin/orders?pageNo='+${i-1}}">[[${i}]]</a></li>
-                                 
-                                    <li class="page-item" th:classappend="${isLast}? 'disabled':''">
-                                        <a class="page-link" 
-                                        th:href="@{'/admin/orders?pageNo='+${pageNo+1}}" 
-                                        aria-label="Next">
-                                            <span aria-hidden="true">&raquo;</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </nav>
-                            
-                        </div>
-                    </div>
+            <div class="row">
+              <div class="col-md-6">Total Orders : [[${totalElements}]]</div>
+              <div class="col-md-6">
+
+                <nav aria-label="Page navigation example">
+                  <ul class="pagination">
+                    <li class="page-item" th:classappend="${isFirst}? 'disabled':''">
+                      <a class="page-link" th:href="@{'/admin/orders?pageNo='+${pageNo-1}}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                      </a>
+                    </li>
+                    <li th:each="i:${#numbers.sequence(1,totalPages)}" class="page-item"
+                      th:classappend="${pageNo+1==i}?'active':''">
+                      <a class="page-link" th:href="@{'/admin/orders?pageNo='+${i-1}}">[[${i}]]</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${isLast}? 'disabled':''">
+                      <a class="page-link" th:href="@{'/admin/orders?pageNo='+${pageNo+1}}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                      </a>
+                    </li>
+                  </ul>
+                </nav>
+
+              </div>
+            </div>
           </th:block>
         </div>
 
