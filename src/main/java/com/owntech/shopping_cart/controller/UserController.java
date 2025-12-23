@@ -128,6 +128,12 @@ public class UserController {
   public String orderPage(Principal p, Model m) {
     UserDtls user = getLoggedInUserDetails(p);
     List<Cart> carts = cartService.getCartByUser(user.getId());
+    
+    // 🚫 BLOCK if cart is empty
+    if (carts == null || carts.isEmpty()) {
+        return "redirect:/user/cart";
+    }
+
     m.addAttribute("carts", carts);
     if (carts.size() > 0) {
       Double orderPrice = carts.get(carts.size() - 1).getTotalOrderPrice();
@@ -146,34 +152,51 @@ public class UserController {
     Product product= productService.getProductById(productId);
     Double orderPrice = product.getDiscountPrice();
     Double totalOrderPrice = orderPrice + 99.0;//shipping
+    Long product_stock=product.getStock();
     m.addAttribute("orderPrice", orderPrice);
     m.addAttribute("totalOrderPrice", totalOrderPrice);
     m.addAttribute("orderNow","orderNow");
     m.addAttribute("productId", productId);
+    m.addAttribute("productStock",product_stock);
     return "/user/order_now";
   }
 
    @PostMapping("/save-orderNow")
-  public String saveOrderNow(@ModelAttribute OrderRequest request, Principal p) throws Exception {    
+  public String saveOrderNow(@ModelAttribute OrderRequest request, Principal p, HttpSession session) throws Exception {    
 
     UserDtls user = getLoggedInUserDetails(p);
+    try{
   orderService.savOrderNow(user.getId(), request);
-  
-  
     return "redirect:/user/success";
+    }
+    catch(RuntimeException e){
+      session.setAttribute("errorMsg",e.getMessage());
+      return "redirect:/user/order_now";
+
+    }
 
   }
 
   
 
   @PostMapping("/save-order")
-  public String saveOrder(@ModelAttribute OrderRequest request, Principal p) throws Exception {    
+  public String saveOrder(@ModelAttribute OrderRequest request, Principal p, HttpSession session) throws Exception {    
 
     UserDtls user = getLoggedInUserDetails(p);
+
+    try{
   orderService.savOrder(user.getId(), request);
-  
-  
     return "redirect:/user/success";
+    }catch (RuntimeException e) {
+      // ✅ Show YOUR custom message
+        session.setAttribute("errorMsg", e.getMessage());
+
+        // 🔁 Go back to cart
+        return "redirect:/user/cart";
+    }
+
+  
+  
 
   }
   

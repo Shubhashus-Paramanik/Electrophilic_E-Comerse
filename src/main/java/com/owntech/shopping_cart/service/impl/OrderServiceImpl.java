@@ -27,6 +27,7 @@ import com.owntech.shopping_cart.util.CommonUtil;
 import com.owntech.shopping_cart.util.OrderStatus;
 
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 
 
 @Service
@@ -44,14 +45,37 @@ public class OrderServiceImpl implements OrderService{
     @Autowired
     private UserRepository userRepository;
 
+    @Transactional
     @Override
     public void savOrder(Long userId,  OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException {
        List<Cart> carts= cartRepository.findByUserId(userId);
 
-       for(Cart cart:carts){
+       if (carts == null || carts.isEmpty()) {
+    throw new RuntimeException("Cannot place order. Cart is empty.");
+       }
 
-// here we reduce the stock of the products===============
+
+       
+ /* =====================================================
+       1️⃣ STOCK VALIDATION (NO DB CHANGES HERE)
+       ===================================================== */
+    for (Cart cart : carts) {
+        Product product = cart.getProduct();
+
+        if (product.getStock() < cart.getQuantity()) {
+            throw new RuntimeException(
+                "Not enough stock for " + product.getTitle()
+            );
+        }
+    }
+
+/* =====================================================
+       2️⃣ STOCK DEDUCTION + ORDER CREATION
+       ===================================================== */
+       
+      for(Cart cart:carts){
         Product product =cart.getProduct();
+
         product.setStock(product.getStock() - cart.getQuantity());
         productService.saveProduct(product);
 // =============================================
@@ -81,25 +105,38 @@ public class OrderServiceImpl implements OrderService{
    commonUtil.sendMailForProductOrder(saveOrder,"success");
 
        }  
+       // 🧹 CLEAR CART AFTER SUCCESSFUL ORDER
+    cartRepository.deleteByUserId(userId);
     }
+
 //this is for the buy now feature
+@Transactional
     @Override
     public void savOrderNow(Long userId, OrderRequest orderRequest)
         throws UnsupportedEncodingException, MessagingException {
+
+          int qty = orderRequest.getQuantity();
+         Product product= productService.getProductById(orderRequest.getProductId());
+         
+  
+
+    if (product.getStock() < qty) {//edit 
+                throw new RuntimeException("Out of stock");    
+}
+
+
+     // reduce stock
+    product.setStock(product.getStock() - qty);
+    productService.saveProduct(product);
+          
             ProductOrder  order=new ProductOrder();
         order.setOrderId(UUID.randomUUID().toString());
         order.setOrderDate(LocalDate.now());
-       //here we set about the product 
-            Product product= productService.getProductById(orderRequest.getProductId());
-            // reduce the product stock ===============
-          product.setStock(product.getStock()-1);
-          productService.saveProduct(product);
-          // =====================
         order.setProduct(product);
         order.setPrice(product.getDiscountPrice());
-        order.setQuentity(1);
-        Optional<UserDtls> user=userRepository.findById(userId);
+        order.setQuentity(qty);
 
+        Optional<UserDtls> user=userRepository.findById(userId);
         order.setUser(user.get());
         order.setStatus(OrderStatus.IN_PROGRESS.getName());
         order.setPaymentType(orderRequest.getPaymentType());

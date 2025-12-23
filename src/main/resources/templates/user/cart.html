@@ -23,7 +23,7 @@
                         <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
                     </th:block>
                 </div>
-                <div class="card-body card-body-high">
+                <div class="card-body card-body-high">  
                     <table class="table cart-table">
                         <thead>
                             <tr>
@@ -60,7 +60,8 @@
 
                                     <span class="mx-1">[[${cart.quantity}]]</span>
 
-                                    <a th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
+                                    <a th:if="${cart.quantity < cart.product.stock}"
+                                    th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
                                         <i class="fa-solid fa-plus"></i>
                                     </a>
                                 </td>
@@ -86,7 +87,14 @@
                     </table>
 
                     <div class="text-center">
-                        <a href="/user/orders" class="btn btn-warning">proceed Payment</a>
+                        <!-- <a href="/user/orders" class="btn btn-warning">proceed Payment</a> -->
+                         <a th:if="${carts.size() > 0}" href="/user/orders" class="btn btn-warning">
+                        Proceed Payment
+                    </a>
+                
+                    <button th:if="${carts.size() == 0}" class="btn btn-warning" disabled>
+                        Proceed Payment
+                    </button>
                     </div>
                 </div>
               <div class="card-body card-new">
@@ -99,19 +107,27 @@
                     <div class="cart-dtls">
                         <div class="cart-title cart-price"><span>Title:</span> <span > [[${cart.product.title}]]</span></div>
                         <div class="cart-price"><span>Price:</span>   <span >₹ [[${cart.totalPrice}]]</span></div>
+
                         <div class="cart-quantity cart-price"><span>Quantity: </span> 
+                            
                             <a th:href="@{'/user/cartQuantityUpdate?sy=de&cid='+${cart.pid}}">
                                         <i class="fa-solid fa-minus "></i>
                             </a>
+
                             <span class="mx-1">[[${cart.quantity}]]</span>
-                            <a th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
-                                <i class="fa-solid fa-plus"></i>
-                            </a>
+
+                            <a th:if="${cart.quantity < cart.product.stock}"
+                                    th:href="@{'/user/cartQuantityUpdate?sy=in&cid='+${cart.pid}}">
+                                        <i class="fa-solid fa-plus"></i>
+                             </a>
+
                         </div>
+
                         <div class="cart-delete  text-dark">
                             <a th:href="@{'/user/delete-cart-item?cid='+${cart.pid}}" class="text-danger">
                                         <i class="fa-solid fa-xmark text-dark"></i>
                             </a>
+
                         </div>
                     </div>
                 </div>
@@ -122,7 +138,15 @@
                     <td></td>
                 </div>
                 <div class="text-center mt-3">
-                    <a href="/user/orders" class="btn btn-warning">proceed Payment</a>
+                    <!-- <a href="/user/orders" class="btn btn-warning">proceed Payment</a> -->
+                    <a th:if="${carts.size() > 0}" href="/user/orders" class="btn btn-warning">
+                        Proceed Payment
+                    </a>
+                
+                    <button th:if="${carts.size() == 0}" class="btn btn-warning" disabled>
+                        Proceed Payment
+                    </button>
+                
                 </div>
 
               </div> 

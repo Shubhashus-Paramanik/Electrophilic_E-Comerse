@@ -18,4 +18,5 @@ public class OrderRequest {
     private String pincode;
     private String paymentType;
     private Long productId;
+    private Integer quantity;
 }

@@ -70,6 +70,21 @@
   height: 90px;
   object-fit: contain;
 }
+/* Remove underline from cart quantity icons */
+.cart-table a,
+.cart-dtls a {
+    text-decoration: none !important;
+}
+
+/* Optional: remove focus outline */
+.cart-table a:focus,
+.cart-dtls a:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+
+
 
 
 /* .col-xl-5th {

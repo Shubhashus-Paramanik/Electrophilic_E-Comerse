@@ -56,15 +56,39 @@ public class CartServiceImpl implements CartService {
     Double totalOrderPrice = 0.0;
 
     List<Cart> updatedCarts = new ArrayList<>();
+    // for (Cart c : carts) {
+    //   Double totalPrice = (c.getProduct().getDiscountPrice() * c.getQuantity());
+    //   c.setTotalPrice(totalPrice);
+    //   totalOrderPrice = totalOrderPrice + totalPrice;
+    //   c.setTotalOrderPrice(totalOrderPrice);
+    //   updatedCarts.add(c);
+    // }
+
     for (Cart c : carts) {
-      Double totalPrice = (c.getProduct().getDiscountPrice() * c.getQuantity());
-      c.setTotalPrice(totalPrice);
 
-      totalOrderPrice = totalOrderPrice + totalPrice;
-      c.setTotalOrderPrice(totalOrderPrice);
+    Product product = c.getProduct();
+    int stock = (int) product.getStock();
 
-      updatedCarts.add(c);
+    // 🔒 Auto-fix cart quantity if stock reduced
+    if (c.getQuantity() > stock) {
+        c.setQuantity(stock);
+        cartRepository.save(c);
     }
+
+    // If stock is zero → remove cart item
+    if (stock == 0) {
+        cartRepository.delete(c);
+        continue;
+    }
+
+    Double totalPrice = product.getDiscountPrice() * c.getQuantity();
+    c.setTotalPrice(totalPrice);
+
+    totalOrderPrice += totalPrice;
+    c.setTotalOrderPrice(totalOrderPrice);
+
+    updatedCarts.add(c);
+}
 
     return updatedCarts;
   }
@@ -75,26 +99,58 @@ public class CartServiceImpl implements CartService {
     return countByUserId;
   }
 
+  // @Override
+  // public void updateQuantity(String str, Long cartId) {
+  //   Cart cart = cartRepository.findById(cartId).get();
+
+  //   int updateQuantity;
+  //   if (str.equalsIgnoreCase("de")) {
+  //     updateQuantity = cart.getQuantity() - 1;
+  //     if (updateQuantity <= 0) {
+  //       cartRepository.delete(cart);
+  //     } else {
+  //       cart.setQuantity(updateQuantity);
+  //       cartRepository.save(cart);
+  //     }
+  //   } else {
+  //     updateQuantity = cart.getQuantity() + 1;
+  //     cart.setQuantity(updateQuantity);
+  //     cartRepository.save(cart);
+
+  //   }
+
+  // }
   @Override
-  public void updateQuantity(String str, Long cartId) {
-    Cart cart = cartRepository.findById(cartId).get();
-    int updateQuantity;
+public void updateQuantity(String str, Long cartId) {
+
+    Cart cart = cartRepository.findById(cartId).orElse(null);
+    if (cart == null) return;
+
+    Product product = cart.getProduct();
+    int currentQty = cart.getQuantity();
+    int stock = (int) product.getStock();
+
     if (str.equalsIgnoreCase("de")) {
-      updateQuantity = cart.getQuantity() - 1;
-      if (updateQuantity <= 0) {
-        cartRepository.delete(cart);
-      } else {
-        cart.setQuantity(updateQuantity);
-        cartRepository.save(cart);
-      }
-    } else {
-      updateQuantity = cart.getQuantity() + 1;
-      cart.setQuantity(updateQuantity);
-      cartRepository.save(cart);
 
+        int newQty = currentQty - 1;
+
+        if (newQty <= 0) {
+            cartRepository.delete(cart);   // remove item
+        } else {
+            cart.setQuantity(newQty);
+            cartRepository.save(cart);
+        }
+
+    } else { // increase
+
+        if (currentQty < stock) {
+            cart.setQuantity(currentQty + 1);
+            cartRepository.save(cart);
+        }
+        // else do NOTHING → stock limit reached
     }
+}
 
-  }
 
   @Override
   public void deleteCartItem(Long cartId) {

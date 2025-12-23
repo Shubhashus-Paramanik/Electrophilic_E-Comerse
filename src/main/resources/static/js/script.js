@@ -360,3 +360,35 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+// controll the quantity of the buy_now
+
+const unitPrice = parseFloat(document.getElementById("unitPrice").innerText);
+const deliveryFee = parseFloat(document.getElementById("deliveryFee").innerText);
+
+function updateTotal() {
+    const qty = parseInt(document.getElementById("qtyInput").value);
+    const total = (unitPrice * qty) + deliveryFee;
+    document.getElementById("totalPrice").innerText = total.toFixed(2);
+  }
+
+
+   function increaseQty(maxStock) {
+    const qtyInput = document.getElementById("qtyInput");
+    let qty = parseInt(qtyInput.value);
+
+    if (qty < maxStock) {
+      qtyInput.value = qty + 1;
+      updateTotal();
+    }
+  }
+
+  function decreaseQty(maxStock) {
+    const qtyInput = document.getElementById("qtyInput");
+    let qty = parseInt(qtyInput.value);
+
+    if (qty > 1) {
+      qtyInput.value = qty - 1;
+      updateTotal();
+    }
+  }
+
