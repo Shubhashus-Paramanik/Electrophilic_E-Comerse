@@ -2,16 +2,20 @@ package com.owntech.shopping_cart.service.impl;
 
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.owntech.shopping_cart.event.BuyNowOrderPlacedEvent;
+import com.owntech.shopping_cart.event.CartOrderPlacedEvent;
 import com.owntech.shopping_cart.model.Cart;
 import com.owntech.shopping_cart.model.OrderAddress;
 import com.owntech.shopping_cart.model.OrderRequest;
@@ -44,6 +48,8 @@ public class OrderServiceImpl implements OrderService{
     private ProductService productService;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional
     @Override
@@ -72,7 +78,13 @@ public class OrderServiceImpl implements OrderService{
 /* =====================================================
        2️⃣ STOCK DEDUCTION + ORDER CREATION
        ===================================================== */
-       
+        List<ProductOrder> savedOrders = new ArrayList<>();
+
+        // save orders
+
+        // group id for cart order
+       String groupId = UUID.randomUUID().toString();
+
       for(Cart cart:carts){
         Product product =cart.getProduct();
 
@@ -81,6 +93,8 @@ public class OrderServiceImpl implements OrderService{
 // =============================================
 
         ProductOrder  order=new ProductOrder();
+        order.setOrderGroupId(groupId);
+
         order.setOrderId(UUID.randomUUID().toString());
         order.setOrderDate(LocalDate.now());
         order.setProduct(cart.getProduct());
@@ -101,12 +115,17 @@ public class OrderServiceImpl implements OrderService{
 
         order.setOrderAddress(address);
 
-       ProductOrder saveOrder= productOrderRepository.save(order);
-   commonUtil.sendMailForProductOrder(saveOrder,"success");
+      //  ProductOrder saveOrder= productOrderRepository.save(order);
+      savedOrders.add(productOrderRepository.save(order));
+  //  commonUtil.sendMailForProductOrder(saveOrder,"success");
 
        }  
        // 🧹 CLEAR CART AFTER SUCCESSFUL ORDER
     cartRepository.deleteByUserId(userId);
+    // 4️⃣ Publish ONE event
+    eventPublisher.publishEvent(
+        new CartOrderPlacedEvent(carts.get(0).getUser(), savedOrders)
+    );
     }
 
 //this is for the buy now feature
@@ -124,12 +143,15 @@ public class OrderServiceImpl implements OrderService{
                 throw new RuntimeException("Out of stock");    
 }
 
+    String groupId = UUID.randomUUID().toString();
 
      // reduce stock
     product.setStock(product.getStock() - qty);
     productService.saveProduct(product);
           
             ProductOrder  order=new ProductOrder();
+
+        order.setOrderGroupId(groupId); // self-grouped // self-grouped
         order.setOrderId(UUID.randomUUID().toString());
         order.setOrderDate(LocalDate.now());
         order.setProduct(product);
@@ -153,16 +175,27 @@ public class OrderServiceImpl implements OrderService{
 
         order.setOrderAddress(address);
 
-       ProductOrder saveOrder= productOrderRepository.save(order);
-   commonUtil.sendMailForProductOrder(saveOrder,"success");
+       ProductOrder savedOrder= productOrderRepository.save(order);
+  //  commonUtil.sendMailForProductOrder(saveOrder,"success");
+  // Publish event
+    eventPublisher.publishEvent(
+        new BuyNowOrderPlacedEvent(savedOrder)
+    );
    
     }
+
+    
 
     @Override
     public List<ProductOrder> getOrderByUser(Long userId) {
    List<ProductOrder> orders= productOrderRepository.findByUserId(userId);
       return orders;
     }
+    @Override
+public List<ProductOrder> getOrderByUsersort(Long userId) {
+    return productOrderRepository.findByUserIdOrderByOrderDateDesc(userId);
+}
+
 
     @Override
     public ProductOrder updateOrderStatus(Long id, String status) {
@@ -206,6 +239,11 @@ public List<ProductOrder> getOrdersByProductId(Long productId) {
     return productOrderRepository.findByProduct_Id(productId);
 }
 
+@Override
+public Page<ProductOrder> getAllOrdersSorted(Integer pageNo, Integer pageSize) {
+    Pageable pageable = PageRequest.of(pageNo, pageSize);
+    return productOrderRepository.findAllByOrderByOrderDateDesc(pageable);
+}
 
     
 

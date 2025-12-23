@@ -87,7 +87,7 @@ public class HomeController {
       .toList();
      List<Product> allActiveProducts= productService.getAllActiveProducts("").stream()
      .sorted((p1,p2)->p2.getId().compareTo(p1.getId()))
-     .limit(10).toList();
+     .limit(12).toList();
 // here we write for latest product shows  
      
      // Get trending products (most ordered)

@@ -129,7 +129,7 @@ public class UserController {
     UserDtls user = getLoggedInUserDetails(p);
     List<Cart> carts = cartService.getCartByUser(user.getId());
     
-    // 🚫 BLOCK if cart is empty
+    //  BLOCK if cart is empty
     if (carts == null || carts.isEmpty()) {
         return "redirect:/user/cart";
     }
@@ -209,7 +209,9 @@ public class UserController {
   @GetMapping("/user-orders")
   public String myOrder(Model m, Principal p) {
     UserDtls loginUser = getLoggedInUserDetails(p);
-    List<ProductOrder> orders = orderService.getOrderByUser(loginUser.getId());
+    // List<ProductOrder> orders = orderService.getOrderByUser(loginUser.getId());
+        List<ProductOrder> orders = orderService.getOrderByUsersort(loginUser.getId());
+
     m.addAttribute("orders", orders);
     return "/user/my_orders";
   }

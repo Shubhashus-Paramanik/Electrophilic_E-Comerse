@@ -144,7 +144,7 @@ public class ProductServiceImpl implements ProductService{
     
     // Limit to top 10 and return
     return trendingProducts.stream()
-        .limit(10)
+        .limit(12)
         .toList();
   }
 

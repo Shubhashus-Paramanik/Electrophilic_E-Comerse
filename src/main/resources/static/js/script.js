@@ -300,7 +300,7 @@ $(document).ready(function(){
    ============================================ */
 
 // Trending products - Load More
-var currentOffset = 10;
+var currentOffset = 12;
 var isLoadingTrending = false;
 
 function loadMoreTrendingProducts() {
@@ -313,7 +313,7 @@ function loadMoreTrendingProducts() {
         btn.innerHTML = 'Loading...';
     }
 
-    fetch('/api/trending-products?limit=10&offset=' + currentOffset)
+    fetch('/api/trending-products?limit=12&offset=' + currentOffset)
         .then(function(response) { return response.json(); })
         .then(function(data) {
             if (data && data.length > 0) {
@@ -329,7 +329,7 @@ function loadMoreTrendingProducts() {
                         '</div></a></div></div>';
                     if (container) container.insertAdjacentHTML('beforeend', html);
                 });
-                currentOffset += 10;
+                currentOffset += 12;
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = 'Load More';

@@ -562,7 +562,9 @@ if(f){
       // m.addAttribute("orders", allOrders);
       // m.addAttribute("srch", false);
 
-        Page<ProductOrder> page= orderService.getAllOrdersPagination(pageNo,pageSize);
+        // Page<ProductOrder> page= orderService.getAllOrdersPagination(pageNo,pageSize);
+        Page<ProductOrder> page = orderService.getAllOrdersSorted(pageNo, pageSize);
+
       m.addAttribute("orders", page.getContent());
       m.addAttribute("srch", false);
 

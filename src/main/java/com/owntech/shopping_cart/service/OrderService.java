@@ -21,4 +21,10 @@ public interface OrderService {
      public Page<ProductOrder> getAllOrdersPagination(Integer pageNo,Integer pageSize);
      ///find by product id
 List<ProductOrder> getOrdersByProductId(Long productId);
+
+//show the  sort user orders
+public List<ProductOrder> getOrderByUsersort(Long userId);
+// show  sort admin orders
+Page<ProductOrder> getAllOrdersSorted(Integer pageNo, Integer pageSize);
+
 }

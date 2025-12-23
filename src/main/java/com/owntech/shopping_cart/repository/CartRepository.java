@@ -16,5 +16,8 @@ public List<Cart> findByUserId(Long userId);
  @Modifying
 @Transactional
 public void deleteByUserId(Long userId);
+
+// sort the cart product at it's fix position
+
     
 }
