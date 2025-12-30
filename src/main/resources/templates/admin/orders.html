@@ -231,11 +231,10 @@
 
         <p class="text-muted">
           <strong>Delivery:</strong><br>
-          [[${orderDtls.orderAddress.firstName}]] <br>
+          [[${orderDtls.orderAddress.firstName}]] <br><br>
           [[${orderDtls.orderAddress.address}]],
-          [[${orderDtls.orderAddress.city}]] <br>
-          [[${orderDtls.orderAddress.state}]] -
-          [[${orderDtls.orderAddress.pincode}]] <br>
+          [[${orderDtls.orderAddress.city}]] <br>Landmark: [[${orderDtls.orderAddress.landmark}]] <br><br>
+          [[${orderDtls.orderAddress.state}]]  <br>
           📞 [[${orderDtls.orderAddress.mobileNo}]]
         </p>
       </div>
@@ -296,9 +295,9 @@
 
         <p class="text-muted">
           <strong>Delivery:</strong><br>
-          [[${o.orderAddress.firstName}]] <br>
-          [[${o.orderAddress.address}]], [[${o.orderAddress.city}]] <br>
-          [[${o.orderAddress.state}]] - [[${o.orderAddress.pincode}]] <br>
+          [[${o.orderAddress.firstName}]] <br><br>
+          [[${o.orderAddress.address}]], [[${o.orderAddress.city}]] <br>Landmark: [[${o.orderAddress.landmark}]] <br><br>
+          [[${o.orderAddress.state}]]<br>
           📞 [[${o.orderAddress.mobileNo}]]
         </p>
       </div>
