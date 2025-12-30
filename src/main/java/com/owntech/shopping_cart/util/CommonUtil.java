@@ -31,7 +31,7 @@ public class CommonUtil {
         MimeMessage mimeMessage= mailSender.createMimeMessage();
         MimeMessageHelper helper=new MimeMessageHelper(mimeMessage);
 
-        helper.setFrom("paramanikcse2023@gmail.com","Own Tech");
+        helper.setFrom("paramanikcse2023@gmail.com","Electrophilic");
         helper.setTo(recipientEmail);
 
         String content="<p>Hello,</p>"
@@ -124,12 +124,12 @@ public Boolean sendMailForProductOrder(
        .append("</p>");
 
     msg.append("<hr>")
-       .append("<p>Thank you for shopping with <b>Own Tech</b> 🙏</p>");
+       .append("<p>Thank you for shopping with <b>Electrophilic</b> 🙏</p>");
 
     // Send email
     sendHtmlMail(
         order.getOrderAddress().getEmail(),
-        "Order Confirmation - Own Tech",
+        "Order Confirmation - Electrophilic",
         msg.toString()
     );
 
@@ -174,7 +174,7 @@ public void sendHtmlMail(String to, String subject, String htmlContent)
     MimeMessage message = mailSender.createMimeMessage();
     MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
-    helper.setFrom("paramanikcse2023@gmail.com", "Own Tech");
+    helper.setFrom("paramanikcse2023@gmail.com", "Electrophilic");
     helper.setTo(to);
     helper.setSubject(subject);
     helper.setText(htmlContent, true); // true = HTML

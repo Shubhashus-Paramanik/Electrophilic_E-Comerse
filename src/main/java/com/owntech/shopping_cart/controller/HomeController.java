@@ -93,6 +93,9 @@ public class HomeController {
      @Value("${BRAND_ICON}")
      private String BrandIcon;
 
+     @Value("${EICON")
+     private String EICON;
+
     // send base url to view
     @ModelAttribute
     public void addCommonUrls(Model model) {
@@ -107,6 +110,7 @@ public class HomeController {
     model.addAttribute("LoginIcon",LoginIcon);
     model.addAttribute("BrandImg",BrandImg);
     model.addAttribute("BrandIcon",BrandIcon);
+    model.addAttribute("EICON",EICON);
     }
 
 
@@ -370,5 +374,13 @@ public String saveUser(@ModelAttribute UserDtls user,
         
         return "product";
     }
+
+
+@GetMapping("/privacy-policy") public String privacy(){ return "privacy-policy"; }
+@GetMapping("/terms-conditions") public String terms(){ return "terms-and-conditions"; }
+@GetMapping("/refund-policy") public String refund(){ return "refund-policy"; }
+@GetMapping("/shipping-policy") public String shipping(){ return "shipping-policy"; }
+@GetMapping("/cancellation-policy") public String cancel(){ return "cancellation-policy"; }
+@GetMapping("/contact") public String contact(){ return "contact"; }
 
 }
