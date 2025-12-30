@@ -67,5 +67,11 @@ private CategoryRepository categoryRepository;
       
     }
 
+
+    @Override
+    public Category updateCategory(Category category) {
+      return categoryRepository.save(category); // just like banner update
+    }
+
     
 }

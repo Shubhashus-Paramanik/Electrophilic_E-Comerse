@@ -1,13 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
 
-<body>
+
     <section>
         <!-- Removed inline product-page search (use navbar search) -->
 
@@ -92,7 +87,7 @@
                                     <div class="col-6 col-sm-4 col-md-3 col-lg-5th" th:each="p:${products}">
                                         <div class="card mb-3 border card-p">
                                             <div class="card-body text-center product-img">
-                                                <img th:src="@{'/img/products/'+${p.imageName}}" alt="" >
+                                                <img th:src="${p.imageName}" alt="" >
                                                 <!-- <p class="fs-5 text-center ">[[${p.title}]]</p> -->
                                                   <p class="text-center  text-dark p-title" style="font-family: Zalando Sans SemiExpanded,
                                                   sans-serif;">[[${p.title}]]</p>
@@ -160,6 +155,6 @@
             </div>
         </div>
     </section>
-</body>
+
 
 </html>

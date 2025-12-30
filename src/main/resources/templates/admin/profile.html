@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body>
     <section>
         <div class="container-fluid  p-5 bg-light">
 
@@ -27,7 +20,7 @@
                             </th:block>
                             <hr>
                             <div class="text-center">
-                                <img th:src="@{'/img/profile_img/'+${user.profileImage}}" alt="" class="border p-2"
+                                <img th:src="${user.profileImage}" alt="" class="border p-2"
                                     style="width: 110px; height: 110px; border-radius: 50%;">
 
                             </div>
@@ -152,7 +145,5 @@
             </div>
         </div>
     </section>
-
-</body>
 
 </html>

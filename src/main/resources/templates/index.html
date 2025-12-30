@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Own Tech Store</title>
-</head>
-<body>
+
 <section>
      <!-- START CATEGORY SECTION -->
      <div class="section-bg shadow-sm bg-body-tertiary rounded ">
@@ -21,8 +16,10 @@
                 <a th:href="@{'/products?category='+${c.name}}"
                     class="text-decoration-none d-flex flex-column justify-content-center align-items-center"
                     style="width: 100%; height: 100%; color: #333;">
-                    <img th:src="@{'img/category/'+${c.imageName}}" alt="[[${c.name}]]" height="70px"
+
+                    <img th:src="${c.imageName}" alt="[[${c.name}]]" height="70px"
                         style="object-fit: contain; margin-bottom: 8px;">
+
                     <span class="fw-600 small" style="color: #0d6efd; font-size: 0.85rem;">[[${c.name}]]</span>
                 </a>
             </div>
@@ -40,10 +37,13 @@
                 th:data-bs-slide-to="${stat.index}" th:classappend="${stat.index == 0 ? 'active' : ''}" th:attr="aria-label=${'Slide ' + (stat.index + 1)}">
             </button>
             </div>
-            <div class="carousel-inner" >
+            <div class="carousel-inner">
                 <div th:each="b,stat : ${banners}" th:class="${stat.index == 0 ? 'carousel-item active' : 'carousel-item'}">
-                    <img th:src="@{'/img/banner/' + ${b.imageName}}" class="d-block w-100" th:alt="${b.name}" height="250px" object-fit-cover>
+
+                        <img th:src="${b.imageName}" class="d-block w-100" th:alt="${b.name}" style="height:250px; object-fit:cover;">
+                
                 </div>
+            
             </div>
             <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -70,7 +70,7 @@
             <div class="card  shadow-sm p-3 mb-4 bg-body-tertiary rounded border">
               <a th:href="@{'/product/'+${p.id}}" class="text-decoration-none ">
                 <div class="card-body text-center">
-                    <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="..." 
+                    <img th:src="${p.imageName}" class="card-img-top" alt="..." 
                     width="65%" height="140px">
                   <p class="text-center text-dark latest-p" style="font-family: Zalando Sans SemiExpanded,
                    sans-serif;">[[${p.title}]]</p>
@@ -97,7 +97,7 @@
                     <div class="card  shadow-sm p-3 mb-4 bg-body-tertiary rounded border">
                     <a th:href="@{'/product/'+${p.id}}" class="text-decoration-none ">
                         <div class="card-body text-center">
-                            <img th:src="@{'img/products/'+${p.imageName}}" class="card-img-top" alt="...">
+                            <img th:src="${p.imageName}" class="card-img-top" alt="...">
                         <p class="text-center mt-3 mb-1 text-dark latest-p" style="font-family: Zalando Sans SemiExpanded,
                         sans-serif;">[[${p.title}]]</p>
                         <h6 style="font-family:Sans SemiExpanded, sans-serif;" class="text-success">
@@ -118,10 +118,7 @@
     </div>
     <!-- Trending = Products end -->
     <!-- Our Featured Brands -->
-     
+
 </section>
-</body>
-</html>
-</section>
-</body>
+
 </html>

@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
 
-<body>
     <section class="profile-page">
   <div class="container">
 
@@ -30,7 +24,7 @@
 
         <!-- Profile Image -->
         <div class="profile-img-wrapper text-center mb-4">
-          <img th:src="@{'/img/profile_img/'+${user.profileImage}}"
+          <img th:src="${user.profileImage != null ? user.profileImage : @environment.getProperty('LoginIcon')}"
                class="profile-img"
                alt="Profile Image">
         </div>
@@ -135,6 +129,6 @@
 </section>
 
 
-</body>
+
 
 </html>

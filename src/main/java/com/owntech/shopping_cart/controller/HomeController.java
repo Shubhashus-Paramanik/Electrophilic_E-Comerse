@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,6 +38,7 @@ import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.ProductService;
 import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.storage.SupabaseStorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 
 import io.micrometer.common.util.StringUtils;
@@ -63,6 +65,50 @@ public class HomeController {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private CartService cartService;
+    @Autowired 
+    private SupabaseStorageService supabaseStorageService;
+      
+    @Value("${SUPABASE_URL}")
+    private String SUPABASE_URL;
+
+    @Value("${SUPABASE_BUCKET_BANNER}")
+    private String bannerBucket;
+    @Value("${SUPABASE_BUCKET_CATEGORY}")
+    private String categoryBucket;
+     
+    @Value("${SUPABASE_BUCKET_PRODUCTS}")
+    private String productBucket;
+
+    @Value("${SUPABASE_BUCKET_PROFILE}")
+    private String profileBucket;
+
+    @Value("${DEFAULT_PRODUCT_IMAGE}")
+     private String defaultProductIMg;
+     @Value("${DEFAULT_USER_IMAGE}")
+     private String defaultUserImg;
+     @Value("${LOGIN_ICON}")
+     private String LoginIcon;
+     @Value("${BRAND_IMAGE}")
+     private String BrandImg;
+     @Value("${BRAND_ICON}")
+     private String BrandIcon;
+
+    // send base url to view
+    @ModelAttribute
+    public void addCommonUrls(Model model) {
+
+    model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + bannerBucket + "/");
+    model.addAttribute("categoryUrl", SUPABASE_URL + "/storage/v1/object/public/" + categoryBucket + "/");
+    model.addAttribute("productUrl", SUPABASE_URL + "/storage/v1/object/public/" + productBucket + "/");
+    model.addAttribute("profileUrl", SUPABASE_URL + "/storage/v1/object/public/" + profileBucket + "/");
+    
+    model.addAttribute("defaultProductIMg",defaultProductIMg);
+    model.addAttribute("defaultUserImg",defaultUserImg);
+    model.addAttribute("LoginIcon",LoginIcon);
+    model.addAttribute("BrandImg",BrandImg);
+    model.addAttribute("BrandIcon",BrandIcon);
+    }
+
 
     @ModelAttribute
     public void getUserDetails(Principal p, Model m) {
@@ -125,7 +171,7 @@ public class HomeController {
     @GetMapping("/products")
     public String products(Model m, @RequestParam(value = "category", defaultValue = "") String category, 
     @RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
-    @RequestParam(name = "pageSize",defaultValue = "12") Integer pageSize,
+    @RequestParam(name = "pageSize",defaultValue = "15") Integer pageSize,
     @RequestParam(defaultValue = "") String ch,
     @RequestParam(name = "minPrice", required = false) Double minPrice,
     @RequestParam(name = "maxPrice", required = false) Double maxPrice) {
@@ -182,38 +228,72 @@ public class HomeController {
         return "view_product";
     }
 
-    @PostMapping("/saveUser")
-    public String saveUser(@ModelAttribute UserDtls user, @RequestParam("file") MultipartFile file, Model m,
-            HttpSession session) throws IOException {
+//     @PostMapping("/saveUser")
+//     public String saveUser(@ModelAttribute UserDtls user, @RequestParam("file") MultipartFile file, Model m,
+//             HttpSession session) throws IOException {
 
-                 // 🔹 Check if user already exists by email
+//                  // 🔹 Check if user already exists by email
 
-  UserDtls existingUser = userService.getUserByEmail(user.getEmail());
-    if (existingUser != null) {
-        session.setAttribute("errorMsg", "Email already registered! Please login or use another email.");
+//   UserDtls existingUser = userService.getUserByEmail(user.getEmail());
+//     if (existingUser != null) {
+//         session.setAttribute("errorMsg", "Email already registered! Please login or use another email.");
+//         return "redirect:/register";
+//     }
+
+//         String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
+//         user.setProfileImage(imageName);
+//         UserDtls savedUser = userService.saveUser(user);
+
+//         if (!ObjectUtils.isEmpty(savedUser)) {
+//             if (!file.isEmpty()) {
+//                 File saveFile = new ClassPathResource("static/img").getFile();
+//                 Path path = Paths.get(saveFile.getAbsolutePath() + File.separator + "profile_img" + File.separator
+//                         + file.getOriginalFilename());
+//                 System.out.println(path);
+//                 Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+//             }
+//             session.setAttribute("succMsg", "Registration Successful!!");
+
+//         } else {
+//             session.setAttribute("errorMsg", "Something went wrong!!");
+
+//         }
+//         return "redirect:/register";
+//     }
+
+@PostMapping("/saveUser")
+public String saveUser(@ModelAttribute UserDtls user,
+                       @RequestParam("file") MultipartFile file,
+                       HttpSession session) throws Exception {
+
+    // check if email exists
+    if (userService.getUserByEmail(user.getEmail()) != null) {
+        session.setAttribute("errorMsg", "Email already registered! Please login.");
         return "redirect:/register";
     }
 
-        String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
-        user.setProfileImage(imageName);
-        UserDtls savedUser = userService.saveUser(user);
+    // Set default image if no file selected
+    String imageUrl =defaultUserImg;
 
-        if (!ObjectUtils.isEmpty(savedUser)) {
-            if (!file.isEmpty()) {
-                File saveFile = new ClassPathResource("static/img").getFile();
-                Path path = Paths.get(saveFile.getAbsolutePath() + File.separator + "profile_img" + File.separator
-                        + file.getOriginalFilename());
-                System.out.println(path);
-                Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-            }
-            session.setAttribute("succMsg", "Registration Successful!!");
-
-        } else {
-            session.setAttribute("errorMsg", "Something went wrong!!");
-
-        }
-        return "redirect:/register";
+    // Upload to supabase if file present
+    if (!file.isEmpty()) {
+        imageUrl = supabaseStorageService.uploadFile(file, "profile-img"); // ✔ uploads to bucket
     }
+
+    user.setProfileImage(imageUrl);
+
+
+    UserDtls savedUser = userService.saveUser(user);
+
+    if (savedUser != null) {
+        session.setAttribute("succMsg", "Registration Successful!");
+    } else {
+        session.setAttribute("errorMsg", "Registration failed!");
+    }
+
+    return "redirect:/register";
+}
+
 
     @GetMapping("/forgot-password")
     public String showForgotPassword() {

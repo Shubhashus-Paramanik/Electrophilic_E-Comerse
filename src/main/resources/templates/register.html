@@ -1,19 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
 
-</head>
 
-<body>
+
     <section>
         <div class="container">
             <div class="row register-form">
                 <div class="col-md-5 p-5 register-img">
-                    <img src="img/login-img.png" alt="login image" height="400px" width="100%">
+                    <img th:src="${@environment.getProperty('LoginIcon')}"  alt="login image" height="400px" width="100%">
                 </div>
                 <div class=" col-12 col-md-7 p-2">
                     <div class="card shadow p-3 mb-5 bg-body-tertiary rounded">
@@ -120,6 +115,6 @@
         </div>
 
     </section>
-</body>
+
 
 </html>

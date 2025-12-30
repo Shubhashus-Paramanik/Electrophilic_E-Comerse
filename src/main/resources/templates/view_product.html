@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
 
-<body>
     <section >
         <div class="container-fluid" >
 
@@ -25,30 +19,30 @@
                     </th:block>
 
                     <div class="col-md-6  text-center view_image_product" >
-                        <img id="mainProductImage" th:src="@{'/img/products/'+${product.imageName}}" alt="">
+                        <img id="mainProductImage" th:src="${product.imageName}" alt="">
                     
                         <div class="row justify-content-center">
                             <div class="d-flex justify-content-center">
                                 <!-- Secondary Images Thumbnails -->
                                  <th:block th:if="${product.imageName != null && product.imageName != ''}">
-                                    <img class="product-thumb cursor-pointer" th:src="@{'/img/products/'+${product.imageName}}" alt="Product Image 1" 
+                                    <img class="product-thumb cursor-pointer" th:src="${product.imageName}" alt="Product Image 1" 
                                     width="80px" height="80px" style="border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: all 0.3s ease;" 
                                     onclick="document.getElementById('mainProductImage').src=this.src;" />
                                 </th:block>
                                 <th:block th:if="${product.image2 != null && product.image2 != ''}">
-                                    <img class="product-thumb cursor-pointer" th:src="@{'/img/products/'+${product.image2}}" alt="Product Image 2" 
+                                    <img class="product-thumb cursor-pointer" th:src="${product.image2}" alt="Product Image 2" 
                                     width="80px" height="80px" style="border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: all 0.3s ease;" 
                                     onclick="document.getElementById('mainProductImage').src=this.src;" />
                                 </th:block>
                                 
                                 <th:block th:if="${product.image3 != null && product.image3 != ''}">
-                                    <img class="product-thumb cursor-pointer" th:src="@{'/img/products/'+${product.image3}}" alt="Product Image 3" 
+                                    <img class="product-thumb cursor-pointer" th:src="${product.image3}" alt="Product Image 3" 
                                     width="80px" height="80px" style="border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: all 0.3s ease;" 
                                     onclick="document.getElementById('mainProductImage').src=this.src;" />
                                 </th:block>
                                 
                                 <th:block th:if="${product.image4 != null && product.image4 != ''}">
-                                    <img class="product-thumb cursor-pointer" th:src="@{'/img/products/'+${product.image4}}" alt="Product Image 4" 
+                                    <img class="product-thumb cursor-pointer" th:src="${product.image4}" alt="Product Image 4" 
                                     width="80px" height="80px" style="border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: all 0.3s ease;" 
                                     onclick="document.getElementById('mainProductImage').src=this.src;" />
                                 </th:block>
@@ -187,7 +181,7 @@
                 
                                 <!-- IMAGE -->
                                 <div class="related-img-wrapper">
-                                    <img th:src="@{'/img/products/'+${rp.imageName}}" alt="[[${rp.title}]]">
+                                    <img th:src="${rp.imageName}" alt="[[${rp.title}]]">
                 
                                     <!-- STOCK BADGE -->
                                     <span th:class="${rp.stock > 0} ? 'stock in' : 'stock out'">
@@ -232,7 +226,6 @@
                 </th:block>
                 </div>
                 </section>
-                
-                </body>
+ 
                 
                 </html>

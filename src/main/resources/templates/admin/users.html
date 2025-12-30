@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
 
-<body>
     <section>
         <div class="container-fluid p-5">
             <div class="card shadow-sm bg-body-tertiary rounded">
@@ -43,7 +37,7 @@
                                 <tr th:each="u,c:${users}">
                                     <!-- here p is the object , where all the attribure store, but  c is use for store count -->
                                     <th scope="row">[[${c.count}]]</th>
-                                    <td><img th:src="@{'/img/profile_img/'+${u.profileImage}}" alt="" width="50px" height="50px"></td>
+                                    <td><img th:src="${u.profileImage}" alt="" width="50px" height="50px"></td>
                                     <td>[[${u.userName}]]</td>
                                     <td>[[${u.email}]]</td>
                                     <td>[[${u.mobileNo}]]</td>
@@ -64,7 +58,7 @@
                         <div class="users-mobile">
                             <div class="user-card" th:each="u,c:${users}">
                                 <div class="user-card-header">
-                                    <img th:src="@{'/img/profile_img/'+${u.profileImage}}" alt="">
+                                    <img th:src="${u.profileImage}" alt="">
                                     <div>
                                         <p class="name">[[${u.userName}]]</p>
                                         <p class="email">[[${u.email}]]</p>
@@ -94,6 +88,6 @@
         </div>
         </div>
     </section>
-</body>
+
 
 </html>

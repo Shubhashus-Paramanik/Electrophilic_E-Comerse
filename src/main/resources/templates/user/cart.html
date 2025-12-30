@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
 
-<body>
     <section>
         <div class="container-fluid  cart-fluid">
             <div class="card shadow-sm bg-body-tertiary rounded">
@@ -42,7 +36,7 @@
                                 <th scope="row" data-label="Sl No">[[${c.count}]]</th>
 
                                 <td data-label="Image">
-                                    <img th:src="@{'/img/products/'+${cart.product.imageName}}" width="50" height="50">
+                                    <img th:src="${cart.product.imageName}" width="50" height="50">
                                 </td>
 
                                 <td data-label="Product">
@@ -101,7 +95,7 @@
                 <div class="card-container" th:each="cart,c:${carts}">
                     <!-- cart-img -->
                     <div class="card-img">
-                      <img th:src="@{'/img/products/'+${cart.product.imageName}}" width="50" height="50">
+                      <img th:src="${cart.product.imageName}" width="50" height="50">
                     </div>
                     <!-- cart-dtls -->
                     <div class="cart-dtls">
@@ -154,6 +148,6 @@
             </div>
         </div>
     </section>
-</body>
+
 
 </html>

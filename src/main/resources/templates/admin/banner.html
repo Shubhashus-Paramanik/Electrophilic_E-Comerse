@@ -246,7 +246,7 @@
                     </div>
 
                     <div th:if="${banner.imageName}">
-                        <img th:src="@{'/img/banner/'+${banner.imageName}}" alt="Banner Preview" class="image-preview" width="100%">
+                        <img th:src="${banner.imageName}" alt="Banner Preview" class="image-preview" width="100%">
                     </div>
                     <div id="imagePreview" class="row "></div>
 

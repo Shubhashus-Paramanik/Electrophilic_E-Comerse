@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{base::layout(~{::section})}">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
 
-<body>
     <section>
         <div class="container p-5 ">
             <div class="row">
@@ -123,7 +117,7 @@
                                     <div id="mainImagePreview" style="margin-top:0.5rem;"></div>
                                     <div style="margin-top:0.75rem;">
                                         <small class="d-block text-muted mb-2">Current main image:</small>
-                                        <img th:if="${product.imageName != null}" th:src="@{'/img/products/'+${product.imageName}}" alt="" width="100px" height="100px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
+                                        <img th:if="${product.imageName != null}" th:src="${product.imageName}" alt="" width="100px" height="100px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
                                     </div>
                                 </div>
 
@@ -140,7 +134,7 @@
                                         <input type="file" name="file2" id="image2Input" accept="image/*" class="form-control">
                                         <div id="image2Preview" style="margin-top:0.5rem;"></div>
                                         <div style="margin-top:0.5rem;">
-                                            <img th:if="${product.image2 != null}" th:src="@{'/img/products/'+${product.image2}}" alt="" width="80px" height="80px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
+                                            <img th:if="${product.image2 != null}" th:src="${product.image2}" alt="" width="80px" height="80px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
                                         </div>
                                     </div>
 
@@ -150,7 +144,7 @@
                                         <input type="file" name="file3" id="image3Input" accept="image/*" class="form-control">
                                         <div id="image3Preview" style="margin-top:0.5rem;"></div>
                                         <div style="margin-top:0.5rem;">
-                                            <img th:if="${product.image3 != null}" th:src="@{'/img/products/'+${product.image3}}" alt="" width="80px" height="80px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
+                                            <img th:if="${product.image3 != null}" th:src="${product.image3}" alt="" width="80px" height="80px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
                                         </div>
                                     </div>
 
@@ -160,7 +154,7 @@
                                         <input type="file" name="file4" id="image4Input" accept="image/*" class="form-control">
                                         <div id="image4Preview" style="margin-top:0.5rem;"></div>
                                         <div style="margin-top:0.5rem;">
-                                            <img th:if="${product.image4 != null}" th:src="@{'/img/products/'+${product.image4}}" alt="" width="80px" height="80px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
+                                            <img th:if="${product.image4 != null}" th:src="${product.image4}" alt="" width="80px" height="80px" style="object-fit:cover; border:1px solid #e9ecef; border-radius:6px;">
                                         </div>
                                     </div>
                                 </div>
@@ -223,6 +217,5 @@
             </div>
         </div>
     </section>
-</body>
 
 </html>

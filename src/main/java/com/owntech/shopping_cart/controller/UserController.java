@@ -5,6 +5,7 @@ import java.security.Principal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,6 +28,7 @@ import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.OrderService;
 import com.owntech.shopping_cart.service.ProductService;
 import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.storage.SupabaseStorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 import com.owntech.shopping_cart.util.OrderStatus;
 
@@ -53,7 +55,50 @@ public class UserController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired 
+      private SupabaseStorageService supabaseStorageService;
+  @Value("${SUPABASE_URL}")
+     private String SUPABASE_URL;
 
+    @Value("${SUPABASE_BUCKET_BANNER}")
+     private String bannerBucket;
+    @Value("${SUPABASE_BUCKET_CATEGORY}")
+     private String categoryBucket;
+     
+     @Value("${SUPABASE_BUCKET_PRODUCTS}")
+     private String productBucket;
+
+      @Value("${SUPABASE_BUCKET_PROFILE}")
+     private String profileBucket;
+
+    @Value("${DEFAULT_PRODUCT_IMAGE}")
+     private String defaultProductIMg;
+     @Value("${DEFAULT_USER_IMAGE}")
+     private String defaultUserImg;
+     @Value("${LOGIN_ICON}")
+     private String LoginIcon;
+     @Value("${BRAND_IMAGE}")
+     private String BrandImg;
+     @Value("${BRAND_ICON}")
+     private String BrandIcon;
+
+
+    // send base url to view
+    @ModelAttribute
+public void addCommonUrls(Model model) {
+
+    model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + bannerBucket + "/");
+    model.addAttribute("categoryUrl", SUPABASE_URL + "/storage/v1/object/public/" + categoryBucket + "/");
+    model.addAttribute("productUrl", SUPABASE_URL + "/storage/v1/object/public/" + productBucket + "/");
+    model.addAttribute("profileUrl", SUPABASE_URL + "/storage/v1/object/public/" + profileBucket + "/");
+    
+       model.addAttribute("defaultProductIMg",defaultProductIMg);
+    model.addAttribute("defaultUserImg",defaultUserImg);
+    model.addAttribute("LoginIcon",LoginIcon);
+    model.addAttribute("BrandImg",BrandImg);
+    model.addAttribute("BrandIcon",BrandIcon);
+
+  }
 
   @GetMapping("/")
   public String home() {

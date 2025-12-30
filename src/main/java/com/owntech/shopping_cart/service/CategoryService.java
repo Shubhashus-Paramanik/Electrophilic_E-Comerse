@@ -9,6 +9,7 @@ import com.owntech.shopping_cart.model.Category;
 
 public interface CategoryService{
     public Category saveCategory(Category category);
+    Category updateCategory(Category category); // <-- ADD THIS
     public boolean existCategory(String name);
     public List<Category> getAllCategories();
     public Boolean deleteCategory(Long id);

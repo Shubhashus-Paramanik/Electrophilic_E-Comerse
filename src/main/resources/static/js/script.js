@@ -92,8 +92,9 @@ $(function() {
                     numericOnly: true
                 },
                 file: {
-                    required: true
+                    required: false
                 }
+                // here i change the require of files is flasse, then the register image not require, , this can be edit in the feature
             },
             messages: {
                 userName: {
@@ -323,7 +324,7 @@ function loadMoreTrendingProducts() {
                         '<div class="card shadow-sm p-3 mb-4 bg-body-tertiary rounded border">' +
                         '<a href="/product/' + product.id + '" class="text-decoration-none">' +
                         '<div class="card-body text-center">' +
-                        '<img src="img/products/' + product.imageName + '" class="card-img-top" alt="' + (product.title || '') + '" width="65%" height="140px">' +
+                        '<img src="'+ product.imageName +'" class="card-img-top" alt="' + (product.title || '') + '" width="65%" height="140px">' +
                         '<p class="text-center mt-3 mb-1 text-dark" style="font-family: Zalando Sans SemiExpanded, sans-serif;">' + (product.title || '') + '</p>' +
                         '<h6 style="font-family: Sans SemiExpanded, sans-serif;" class="text-success">From &#8377;' + (product.discountPrice != null ? product.discountPrice : product.price) + '</h6>' +
                         '</div></a></div></div>';
