@@ -3,7 +3,8 @@ FROM eclipse-temurin:17-jdk-alpine
 WORKDIR /app
 
 COPY . .
-
+# Give permission to mvnw (fixes permission denied error)
+RUN chmod +x mvnw
 RUN ./mvnw clean package -DskipTests
 
 EXPOSE 8080
