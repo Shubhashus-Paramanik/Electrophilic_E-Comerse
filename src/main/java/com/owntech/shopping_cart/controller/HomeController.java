@@ -149,7 +149,7 @@ public class HomeController {
       m.addAttribute("trendingProducts", trendingProducts);
 
 
-        return "index";
+        return "index2";
     }
 
     // AJAX endpoint to fetch trending products with offset (for Load More)
