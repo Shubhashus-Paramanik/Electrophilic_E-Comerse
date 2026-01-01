@@ -1,24 +1,26 @@
-FROM eclipse-temurin:17-jdk-alpine AS build
-
+# ---------- Build Stage ----------
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
-COPY . .
+# Copy project files
+COPY pom.xml .
+RUN mvn dependency:go-offline
 
-# Give mvnw executable permission
-RUN chmod +x mvnw
+COPY src ./src
+COPY .env .env
 
-# Build the project (skip tests to avoid failure)
-RUN ./mvnw clean package -DskipTests
+# Build application
+RUN mvn -e -X -DskipTests clean package
 
-
-##### 2. Run Stage #####
-FROM eclipse-temurin:17-jdk-alpine
+# ---------- Run Stage ----------
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Copy the JAR from the build stage
+# Copy build output
 COPY --from=build /app/target/*.jar app.jar
 
+# Expose port (must match application.properties PORT)
 EXPOSE 8080
 
-# Run the Spring Boot JAR
-CMD ["java", "-jar", "app.jar"]
+# Run the Spring Boot application
+ENTRYPOINT ["java","-jar","app.jar"]
