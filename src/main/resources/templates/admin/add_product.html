@@ -30,8 +30,8 @@
                                         <label>Category</label>
                                         <select class="form-control" name="category">
                                             <option>--select--</option>
-                                            
-                                            <option th:each="c:${categories}">[[${c.name}]]</option>
+                                        
+                                            <option th:each="c:${categories}" th:value="${c.name}" th:text="${c.name}">[[${c.name}]]</option>
                                         </select>
                                     </div>
                                     <div class="mb-3">

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import com.owntech.shopping_cart.model.Product;
-import com.owntech.shopping_cart.model.ProductOrder;
 import com.owntech.shopping_cart.repository.ProductRepository;
 import com.owntech.shopping_cart.repository.ProductOrderRepository;
 import com.owntech.shopping_cart.service.ProductService;
@@ -63,7 +62,7 @@ public class ProductServiceImpl implements ProductService{
     public List<Product> getAllActiveProducts(String category) {
       List<Product>products=null;
       if(ObjectUtils.isEmpty(category)){
-       products= productRepository.findByisActiveTrue();
+       products= productRepository.findByIsActiveTrue();
       }
       else{
         products= productRepository.findByCategory(category);
@@ -100,7 +99,7 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public Page<Product> serachActiveProductPagination(Integer pageNo, Integer pageSize,String category,String ch) {
+    public Page<Product> searchActiveProductPagination(Integer pageNo, Integer pageSize,String category,String ch) {
       Page<Product> pageProduct=null;
 
       Pageable pageable= PageRequest.of(pageNo,pageSize);

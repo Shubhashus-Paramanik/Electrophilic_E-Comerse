@@ -46,7 +46,7 @@ public class BannerServiceImpl implements BannerService {
 
     @Override
     public List<Banner> getAllActiveBanners() {
-        return bannerRepository.findByisActiveTrue();
+        return bannerRepository.findByIsActiveTrue();
     }
 
     @Override

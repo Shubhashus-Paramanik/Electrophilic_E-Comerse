@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.owntech.shopping_cart.model.UserDtls;
 import com.owntech.shopping_cart.repository.UserRepository;
-import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.service.UserService;
 import com.owntech.shopping_cart.util.AppConstant;
 
 import jakarta.servlet.ServletException;

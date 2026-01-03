@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.owntech.shopping_cart.model.ProductOrder;
 import com.owntech.shopping_cart.model.UserDtls;
-import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.service.UserService;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;

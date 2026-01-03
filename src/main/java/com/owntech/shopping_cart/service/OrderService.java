@@ -11,8 +11,8 @@ import com.owntech.shopping_cart.model.ProductOrder;
 import jakarta.mail.MessagingException;
 
 public interface OrderService {
-     public void savOrder(Long userId,OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException;
-     public void savOrderNow(Long userId,OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException;
+     public void saveOrder(Long userId,OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException;
+     public void saveOrderNow(Long userId,OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException;
      public List<ProductOrder> getOrderByUser(Long userId);
      public ProductOrder updateOrderStatus(Long id,String status);
      public List<ProductOrder> getAllOrders();

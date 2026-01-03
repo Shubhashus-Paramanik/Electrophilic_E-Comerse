@@ -27,8 +27,13 @@ public class CartServiceImpl implements CartService {
 
   @Override
   public Cart saveCart(Long productId, Long userId) {
-    UserDtls user = userRepository.findById(userId).get();
-    Product product = productRepository.findById(productId).get();
+    // UserDtls user = userRepository.findById(userId).get();
+    // Product product = productRepository.findById(productId).get();
+    UserDtls user = userRepository.findById(userId).orElse(null);
+    Product product = productRepository.findById(productId).orElse(null);
+    if (ObjectUtils.isEmpty(user) || ObjectUtils.isEmpty(product)) {
+      return null;
+    }
     Cart cartStatus = cartRepository.findByProductIdAndUserId(productId, userId);
     Cart cart = null;
     if (ObjectUtils.isEmpty(cartStatus)) {
@@ -102,7 +107,6 @@ public class CartServiceImpl implements CartService {
   // @Override
   // public void updateQuantity(String str, Long cartId) {
   //   Cart cart = cartRepository.findById(cartId).get();
-
   //   int updateQuantity;
   //   if (str.equalsIgnoreCase("de")) {
   //     updateQuantity = cart.getQuantity() - 1;
@@ -116,9 +120,7 @@ public class CartServiceImpl implements CartService {
   //     updateQuantity = cart.getQuantity() + 1;
   //     cart.setQuantity(updateQuantity);
   //     cartRepository.save(cart);
-
   //   }
-
   // }
   @Override
 public void updateQuantity(String str, Long cartId) {

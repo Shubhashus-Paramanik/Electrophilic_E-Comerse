@@ -85,7 +85,8 @@
             </div>
 
             <div class="order-footer">
-              <a th:if="${o.status!='Cancelled'}" th:href="@{'/user/update-status?id='+${o.id}+'&st=6'}"
+              <a th:if="${o.status!='Cancelled'and o.status != 'Out for Delivery' and o.status != 'Delivered'
+                              and o.status != 'Success'}" th:href="@{'/user/update-status?id='+${o.id}+'&st=6'}"
                 class="btn btn-sm btn-danger">
                 Cancel
               </a>

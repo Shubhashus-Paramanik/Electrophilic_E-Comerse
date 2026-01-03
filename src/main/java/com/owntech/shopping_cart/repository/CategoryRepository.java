@@ -9,5 +9,5 @@ import com.owntech.shopping_cart.model.Category;
 public interface CategoryRepository  extends JpaRepository<Category,Long> {
     public Boolean existsByName (String name);
 
-    public List<Category> findByisActiveTrue();
+    public List<Category> findByIsActiveTrue();
 }

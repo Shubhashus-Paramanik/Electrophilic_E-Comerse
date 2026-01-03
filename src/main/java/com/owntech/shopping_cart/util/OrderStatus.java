@@ -7,7 +7,7 @@ public enum OrderStatus {
     OUT_FOR_DELIVERY(4, "Out for Delivery"),
     DELIVERED(5, "Delivered"),
     CANCEL(6, "Cancelled"),
-    SUCCESS(7,"Success ");
+    SUCCESS(7,"Success");
 
     private Integer id;
     private String name;
@@ -25,4 +25,6 @@ public Integer getId(){
     public void setName(String name){
         this.name=name;
     }
+    
+    
 }

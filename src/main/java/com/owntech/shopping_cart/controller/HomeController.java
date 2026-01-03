@@ -37,7 +37,7 @@ import com.owntech.shopping_cart.service.BannerService;
 import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.ProductService;
-import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.service.UserService;
 import com.owntech.shopping_cart.storage.SupabaseStorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 
@@ -93,7 +93,7 @@ public class HomeController {
      @Value("${BRAND_ICON}")
      private String BrandIcon;
 
-     @Value("${EICON")
+     @Value("${EICON}")
      private String EICON;
 
     // send base url to view
@@ -193,7 +193,7 @@ public class HomeController {
         } else if (StringUtils.isEmpty(ch)){
             page = productService.getAllActiveProductPagination(pageNo, pageSize, category);
         } else {
-            page = productService.serachActiveProductPagination(pageNo, pageSize, category, ch);
+            page = productService.searchActiveProductPagination(pageNo, pageSize, category, ch);
         }
 
         List<Product> products = page.getContent();

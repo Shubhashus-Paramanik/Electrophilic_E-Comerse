@@ -8,7 +8,7 @@ import com.owntech.shopping_cart.model.UserDtls;
 public interface UserRepository extends JpaRepository<UserDtls, Long> {
     
     public UserDtls findByEmail(String email);
-    public UserDtls findById(long id);
+    // public UserDtls findById(long id);
 
     public List<UserDtls> findByRole(String role);
 

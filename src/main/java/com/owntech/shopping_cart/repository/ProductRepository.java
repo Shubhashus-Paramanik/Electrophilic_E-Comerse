@@ -10,7 +10,7 @@ import com.owntech.shopping_cart.model.Product;
 
 public interface ProductRepository extends JpaRepository<Product,Long> {
 
-  List<Product> findByisActiveTrue();
+  List<Product> findByIsActiveTrue();
 
   List<Product> findByCategory(String category);
   List<Product> findByTitleContainingIgnoreCaseOrCategoryContainingIgnoreCase(String ch, String ch2);

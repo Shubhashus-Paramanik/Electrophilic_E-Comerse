@@ -1,7 +1,6 @@
 package com.owntech.shopping_cart.service;
 
 import java.util.List;
-import java.util.Locale.Category;
 
 import org.springframework.data.domain.Page;
 
@@ -17,7 +16,7 @@ public interface ProductService {
     public Page<Product> getAllActiveProductPagination(Integer pageNo,Integer pageSize,String category);
     public Page<Product> searchProductPagination(Integer pageNo,Integer pageSize,String ch);
     public Page<Product> getAllProductsPagination(Integer pageNo,Integer pageSize);
-    public Page<Product> serachActiveProductPagination(Integer pageNo, Integer pageSize,String category,String ch);
+    public Page<Product> searchActiveProductPagination(Integer pageNo, Integer pageSize,String category,String ch);
     
     // Pagination with optional price range filtering (minPrice and maxPrice can be null)
     public Page<Product> getProductsByPriceRangePagination(Integer pageNo, Integer pageSize, String category,

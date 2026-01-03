@@ -27,7 +27,7 @@ import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.OrderService;
 import com.owntech.shopping_cart.service.ProductService;
-import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.service.UserService;
 import com.owntech.shopping_cart.storage.SupabaseStorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 import com.owntech.shopping_cart.util.OrderStatus;
@@ -143,7 +143,7 @@ public void addCommonUrls(Model model) {
       Double totalOrderPrice = carts.get(carts.size() - 1).getTotalOrderPrice();
       m.addAttribute("totalOrderPrice", totalOrderPrice);
     }
-    return "/user/cart";
+    return "user/cart";
   }
 
   @GetMapping("/cartQuantityUpdate")
@@ -189,7 +189,7 @@ public void addCommonUrls(Model model) {
       m.addAttribute("cartOrders","oder_cart");
     }
 
-    return "/user/order";
+    return "user/order";
   }
   @GetMapping("/orders-now")
   public String orderNow(@RequestParam("pid") Long productId, Principal p, Model m) {
@@ -203,7 +203,7 @@ public void addCommonUrls(Model model) {
     m.addAttribute("orderNow","orderNow");
     m.addAttribute("productId", productId);
     m.addAttribute("productStock",product_stock);
-    return "/user/order_now";
+    return "user/order_now";
   }
 
    @PostMapping("/save-orderNow")
@@ -211,7 +211,7 @@ public void addCommonUrls(Model model) {
 
     UserDtls user = getLoggedInUserDetails(p);
     try{
-  orderService.savOrderNow(user.getId(), request);
+  orderService.saveOrderNow(user.getId(), request);
     return "redirect:/user/success";
     }
     catch(RuntimeException e){
@@ -230,7 +230,7 @@ public void addCommonUrls(Model model) {
     UserDtls user = getLoggedInUserDetails(p);
 
     try{
-  orderService.savOrder(user.getId(), request);
+  orderService.saveOrder(user.getId(), request);
     return "redirect:/user/success";
     }catch (RuntimeException e) {
       // ✅ Show YOUR custom message
@@ -248,7 +248,7 @@ public void addCommonUrls(Model model) {
  
   @GetMapping("/success")
   public String loadSuccess() {
-    return "/user/success";
+    return "user/success";
   }
 
   @GetMapping("/user-orders")
@@ -258,7 +258,7 @@ public void addCommonUrls(Model model) {
         List<ProductOrder> orders = orderService.getOrderByUsersort(loginUser.getId());
 
     m.addAttribute("orders", orders);
-    return "/user/my_orders";
+    return "user/my_orders";
   }
 
   @GetMapping("/update-status")
@@ -290,7 +290,7 @@ public void addCommonUrls(Model model) {
 
 @GetMapping("/profile")
   public String profile(){
-    return "/user/profile";
+    return "user/profile";
     
 
   }

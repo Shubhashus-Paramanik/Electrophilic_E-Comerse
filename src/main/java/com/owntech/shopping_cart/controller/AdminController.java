@@ -1,19 +1,14 @@
 package com.owntech.shopping_cart.controller;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+
 import java.security.Principal;
 import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -34,7 +29,7 @@ import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.OrderService;
 import com.owntech.shopping_cart.service.ProductService;
-import com.owntech.shopping_cart.service.impl.UserService;
+import com.owntech.shopping_cart.service.UserService;
 import com.owntech.shopping_cart.storage.SupabaseStorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 import com.owntech.shopping_cart.util.OrderStatus;
@@ -132,7 +127,7 @@ public void addCommonUrls(Model model) {
     public String category(Model m,@RequestParam(name ="pageNo",defaultValue = "0") Integer pageNo,
                       @RequestParam(name="pageSize",defaultValue = "10")Integer pageSize){
       //m.addAttribute("categorys",categoryService.getAllCategories());
-     Page<Category> page= categoryService.getAllCategoriPagination(pageNo, pageSize);
+     Page<Category> page= categoryService.getAllCategoryPagination(pageNo, pageSize);
      List<Category> categorys =page.getContent();
         m.addAttribute("categorys", categorys);
 
@@ -500,7 +495,7 @@ public String searchProduct(@RequestParam String productId, Model m, HttpSession
                 m.addAttribute("totalPages", 1);
                 m.addAttribute("isFirst", true);
                 m.addAttribute("isLast", true);
-                return "/admin/products";
+                return "admin/products";
             }
             
 //If input is not a number → NumberFormatException
@@ -518,7 +513,7 @@ public String searchProduct(@RequestParam String productId, Model m, HttpSession
             m.addAttribute("totalPages", page.getTotalPages());
             m.addAttribute("isFirst", page.isFirst());
             m.addAttribute("isLast", page.isLast());
-            return "/admin/products";
+            return "admin/products";
         }
         // If nothing found
         session.setAttribute("errorMsg", "No product found for: " + productId);
@@ -531,7 +526,7 @@ public String searchProduct(@RequestParam String productId, Model m, HttpSession
           m.addAttribute("isLast", true);
           
 
-        return "/admin/products";
+        return "admin/products";
     }
     // Default: show all products
     Page<Product> page = productService.getAllProductsPagination(pageNo, pageSize);
@@ -542,7 +537,7 @@ public String searchProduct(@RequestParam String productId, Model m, HttpSession
     m.addAttribute("totalPages", page.getTotalPages());
     m.addAttribute("isFirst", page.isFirst());
     m.addAttribute("isLast", page.isLast());
-    return "/admin/products";
+    return "admin/products";
 }
    
 
@@ -849,7 +844,7 @@ public String updateProduct(@ModelAttribute Product product,
       }
 m.addAttribute("userType",type);
 m.addAttribute("users", users);
-      return "/admin/users";
+      return "admin/users";
     }
 
     @GetMapping("/updateUserAccountStatus")
@@ -883,7 +878,7 @@ if(f){
         m.addAttribute("totalPages", page.getTotalPages());
         m.addAttribute("isFirst", page.isFirst());
         m.addAttribute("isLast", page.isLast()); 
-      return "/admin/orders";
+      return "admin/orders";
     }
 
       @PostMapping("/update-order-status")
@@ -922,7 +917,7 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
         if (!ObjectUtils.isEmpty(order)) {
             m.addAttribute("orderDtls", order);
             m.addAttribute("srch", true);
-            return "/admin/orders";
+            return "admin/orders";
         }
 
         // 2️⃣ If not found by Order ID, try by Status
@@ -930,7 +925,13 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
         if (!ordersByStatus.isEmpty()) {
             m.addAttribute("orders", ordersByStatus);
             m.addAttribute("srch", false);
-            return "/admin/orders";
+            m.addAttribute("pageNo", 0);
+            m.addAttribute("pageSize", ordersByStatus.size());
+            m.addAttribute("totalElements", ordersByStatus.size());
+            m.addAttribute("totalPages", 1);
+            m.addAttribute("isFirst", true);
+            m.addAttribute("isLast", true);
+            return "admin/orders";
         }
         //if not find by status then try by product id
         try {
@@ -939,7 +940,13 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
             if (!ordersByProductId.isEmpty()) {
                 m.addAttribute("orders", ordersByProductId);
                 m.addAttribute("srch", false);
-                return "/admin/orders";
+                m.addAttribute("pageNo", 0);
+                m.addAttribute("pageSize", ordersByProductId.size());
+                m.addAttribute("totalElements", ordersByProductId.size());
+                m.addAttribute("totalPages", 1);
+                m.addAttribute("isFirst", true);
+                m.addAttribute("isLast", true);
+                return "admin/orders";
             }
         } catch (NumberFormatException e) {
             // Ignore, as input is not a valid Long
@@ -950,7 +957,7 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
         session.setAttribute("errorMsg", "No order found for: " + orderId);
         m.addAttribute("orderDtls", null);
         m.addAttribute("srch", true);
-        return "/admin/orders";
+        return "admin/orders";
     }
 
     // Default: show all orders
@@ -971,14 +978,14 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
 
 
 
-    return "/admin/orders";
+    return "admin/orders";
 }
 
 
 @GetMapping("/add-admin")
 public String loadAdminAdd(){
 
-  return "/admin/add_admin";
+  return "admin/add_admin";
 }
 
 @PostMapping("/save-admin")
@@ -989,7 +996,7 @@ public String loadAdminAdd(){
 
     if (userService.getUserByEmail(user.getEmail()) != null) {
         session.setAttribute("errorMsg", "Email already registered! Please login or use another email.");
-        return "/admin/add_admin";
+        return "admin/add_admin";
     }
 
        // Set default image if no file selected
@@ -1029,7 +1036,7 @@ if(ObjectUtils.isEmpty(userDtls)){
 
 @GetMapping("/profile")
   public String profile(){
-    return "/admin/profile";
+    return "admin/profile";
   }
 
   @PostMapping("/change-password")

@@ -54,13 +54,13 @@ private CategoryRepository categoryRepository;
 
     @Override
     public List<Category> getAllActiveCategory() {
-    List<Category> categoryList= categoryRepository.findByisActiveTrue();
+    List<Category> categoryList= categoryRepository.findByIsActiveTrue();
      return categoryList;
     }
 
 
     @Override
-    public Page<Category> getAllCategoriPagination(Integer pageNo,Integer pageSize) {
+    public Page<Category> getAllCategoryPagination(Integer pageNo,Integer pageSize) {
      Pageable pageable= PageRequest.of(pageNo, pageSize);
      return categoryRepository.findAll(pageable);
 

@@ -53,7 +53,7 @@ public class OrderServiceImpl implements OrderService{
 
     @Transactional
     @Override
-    public void savOrder(Long userId,  OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException {
+    public void saveOrder(Long userId,  OrderRequest orderRequest) throws UnsupportedEncodingException, MessagingException {
        List<Cart> carts= cartRepository.findByUserId(userId);
 
        if (carts == null || carts.isEmpty()) {
@@ -131,7 +131,7 @@ public class OrderServiceImpl implements OrderService{
 //this is for the buy now feature
 @Transactional
     @Override
-    public void savOrderNow(Long userId, OrderRequest orderRequest)
+    public void saveOrderNow(Long userId, OrderRequest orderRequest)
         throws UnsupportedEncodingException, MessagingException {
 
           int qty = orderRequest.getQuantity();

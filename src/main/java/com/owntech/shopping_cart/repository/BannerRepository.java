@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.owntech.shopping_cart.model.Banner;
 
 public interface BannerRepository extends JpaRepository<Banner, Long> {
-    List<Banner> findByisActiveTrue();
+    List<Banner> findByIsActiveTrue();
 }

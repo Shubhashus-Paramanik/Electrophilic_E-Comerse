@@ -1,4 +1,4 @@
-package com.owntech.shopping_cart.service.impl;
+package com.owntech.shopping_cart.service;
 
 import java.util.List;
 

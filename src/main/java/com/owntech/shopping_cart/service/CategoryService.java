@@ -15,5 +15,5 @@ public interface CategoryService{
     public Boolean deleteCategory(Long id);
     public Category getCategoryById(Long id);
     public List<Category> getAllActiveCategory();
-    public Page<Category> getAllCategoriPagination(Integer pageNo,Integer pageSize);
+    public Page<Category> getAllCategoryPagination(Integer pageNo,Integer pageSize);
 }

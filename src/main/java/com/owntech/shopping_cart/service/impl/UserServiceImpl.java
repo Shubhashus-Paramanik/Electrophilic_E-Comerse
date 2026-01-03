@@ -1,26 +1,21 @@
 package com.owntech.shopping_cart.service.impl;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
-import org.springframework.util.ObjectUtils;
+
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.owntech.shopping_cart.model.UserDtls;
 import com.owntech.shopping_cart.repository.UserRepository;
+import com.owntech.shopping_cart.service.UserService;
 import com.owntech.shopping_cart.storage.SupabaseStorageService;
 import com.owntech.shopping_cart.util.AppConstant;
 
@@ -122,7 +117,7 @@ public void addCommonUrls(Model model) {
     @Override
     public boolean unlockWhenTimeExpired(UserDtls user) {
         Long lockTime = user.getLockTime().getTime();
-        long UnLockTime= lockTime + AppConstant.unlock_duration_time;
+        long UnLockTime= lockTime + AppConstant.UNLOCK_DURATION_TIME;
         long currentTime= System.currentTimeMillis();
         if (UnLockTime < currentTime) {
             user.setAccountNonLocked(true);
