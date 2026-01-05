@@ -3,7 +3,7 @@
 
 
     <section>
-        <div class="container-fluid p-5">
+        <div class="container-fluid ">
             <div class="card shadow-sm bg-body-tertiary rounded">
             <div class="card-header text-center">
                 <p class="fs-4" th:if="${userType==1}">Users</p>
@@ -61,11 +61,12 @@
                                     <img th:src="${u.profileImage}" alt="">
                                     <div>
                                         <p class="name">[[${u.userName}]]</p>
-                                        <p class="email">[[${u.email}]]</p>
+                                       
                                     </div>
                                 </div>
                     
                                 <div class="user-card-body">
+                                     <p class="email">[[${u.email}]]</p>
                                     <p><strong>Mobile:</strong> [[${u.mobileNo}]]</p>
                                     <p><strong>Address:</strong> [[${u.address}]], [[${u.city}]], [[${u.state}]] - [[${u.pincode}]]</p>
                                     <p><strong>Status:</strong>

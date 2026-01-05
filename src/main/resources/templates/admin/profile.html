@@ -1,149 +1,133 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{index::layout(~{::section})}">
 
-    <section>
-        <div class="container-fluid  p-5 bg-light">
 
-            <div class="row">
+<section class="profile-page">
+  <div class="container">
 
-                <div class="col-md-10 offset-md-1 shadow bg-body-tertiary rounded">
-                   
-                            <p class="fs-3 text-center">My Profile</p>
-                             <th:block th:if="${session.succMsg}">
-                                <p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
-                                <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
-                            </th:block>
+    <!-- PROFILE CARD -->
+    <div class="card profile-card shadow-sm">
+      <div class="card-body">
 
-                             <th:block th:if="${session.errorMsg}">
-                                <p class="text-danger fw-bold text-center">[[${session.errorMsg}]]</p>
-                                  <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
-                            </th:block>
-                            <hr>
-                            <div class="text-center">
-                                <img th:src="${user.profileImage}" alt="" class="border p-2"
-                                    style="width: 110px; height: 110px; border-radius: 50%;">
+        <h3 class="text-center mb-3">My Profile</h3>
+        <th:block th:if="${session.succMsg}">
+          <p class="text-success fw-bold text-center">[[${session.succMsg}]]</p>
+          <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+        </th:block>
 
-                            </div>
-                        <div class="col-md-8 offset-md-2 mt-4">
-                            <table class="table table-borderless">
-                               
-                                <tbody>
-                                   <form action="/admin/update-profile" method="post" enctype="multipart/form-data">
-                                       <tr>
-                                        <th scope="row">Name</th>
-                                        <td>:</td>
-                                        <td><input type="text" name="userName" class="form-control" th:value="${user.userName}"></td>
-                                      </tr>
-                                      <tr>
-                                        <th scope="row">Mobile Number</th>
-                                        <td>:</td>
-                                        <td>
-                                            <input type="text" name="mobileNo" class="form-control" th:value="${user.mobileNo}">
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <th scope="row">Email</th>
-                                        <td>:</td>
-                                        <td><input type="text" name="email" class="form-control" th:value="${user.email}" readonly> 
-                                      </tr>
-                                        
-                                      <tr>
-                                        <th scope="row">Address</th>
-                                        <td>:</td>
-                                        <td><input type="text" name="address" class="form-control" th:value="${user.address}"></td>
-                                        
-                                      </tr>
-                                      <tr>
-                                        <th scope="row">City</th>
-                                        <td>:</td>
-                                        <td>
-                                            <input type="text" name="city" class="form-control" th:value="${user.city}">
-                                        </td>
-                                      </tr>
+        <th:block th:if="${session.errorMsg}">
+          <p class="text-danger fw-bold text-center">[[${session.errorMsg}]]</p>
+          <th:block th:text="${@commonServiceImpl.removeSessionMessage()}"></th:block>
+        </th:block>
 
-                                      <tr>
-                                        <th scope="row">State</th>
-                                        <td>:</td>
-                                        <td>
-                                            <input type="text" name="state" class="form-control" th:value="${user.state}">
-                                        </td>
-                                      </tr>
-
-                                      <tr>
-                                        <th scope="row">Pincode</th>
-                                        <td>:</td>
-                                        <td><input type="text" name="pincode" class="form-control" th:value="${user.pincode}"></td>
-                                      </tr>
-                                      <tr>
-                                        <th scope="row">Image</th>
-                                        <td>:</td>
-                                        <td><input type="file" name="img" class="form-control"></td>
-                                      </tr>
-                                      <tr>
-                                        <th scope="row">Role</th>
-                                        <td>:</td>
-                                        <td><input type="text" name="role" class="form-control" th:value="${user.role}" readonly></td>
-                                      </tr>
-                                      <tr>
-                                        <th scope="row">Account Status</th>
-                                        <td>:</td>
-                                        <td><input type="text" name="isEnable" class="form-control" th:value="${user.isEnable}" readonly>
-                                            <input type="hidden" th:value="${user.id}" name="id">
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td></td>
-                                        <td class="text-center">
-                                        <button class="btn btn-sm bg-primary text-light">Update</button>
-                                      </td>
-                                      </tr>
-                                    
-                                    
-                                   </form>
-                                </tbody>
-                            </table>
-                        </div>
-
-                </div>
-        
-                <hr class="mt-4">
-                <div class="col-md-10 offset-md-1 mt-1 shadow bg-body-tertiary rounded">
-                    <div class="row">
-                        <P class="text-center">Change Password</P>
-                        <div class="col-md-6 offset-md-3">         
-                        <table class="table table-borderless">   
-                            <tbody>
-                                <form action="/admin/change-password" method="post">
-                                    <tr>
-                                        <th scope="row">Current Password</th>
-                                        <td><input type="text" name="currentPassword" class="form-control" > 
-                                    </tr>
-
-                                    <tr>
-                                        <th scope="row">New Password</th>
-                                        <td><input type="text" name="newPassword" class="form-control" > 
-                                      </tr>
-
-                                    <tr>
-                                        <th scope="row">Confirm Password</th>
-                                        <td><input type="text" name="confirmPassword" class="form-control" > 
-                                      </tr>
-                                      <tr>
-                                        <td></td>
-                                        <td class="text-center">
-                                        <button class="btn btn-sm bg-primary text-light">Update</button>
-                                      </td>
-                                      </tr>
-                                </form>
-                            </tbody>
-                        </table>
-                        </div>
-                    
-                    </div>
-                </div>
-
-            </div>
+        <div class="profile-img-wrapper text-center mb-4">
+          <img th:src="${user.profileImage != null ? user.profileImage : @environment.getProperty('LoginIcon')}"
+            class="profile-img" alt="Profile Image">
         </div>
-    </section>
+
+
+        <form action="/admin/update-profile" method="post" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Name</label>
+              <input type="text" name="userName" class="form-control" th:value="${user.userName}">
+            </div>
+
+
+            <div class="col-md-6">
+              <label class="form-label">Mobile</label>
+              <input type="text" name="mobileNo" class="form-control" th:value="${user.mobileNo}">
+            </div>
+
+
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="text" class="form-control" th:value="${user.email}" readonly>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <input type="text" name="city" class="form-control" th:value="${user.city}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">State</label>
+              <input type="text" name="state" class="form-control" th:value="${user.state}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Pincode</label>
+              <input type="text" name="pincode" class="form-control" th:value="${user.pincode}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <input type="text" name="address" class="form-control" th:value="${user.address}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Profile Image</label>
+              <input type="file" name="img" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Role</label>
+              <input type="text" name="role" class="form-control" th:value="${user.role}" readonly>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Account Status</label>
+              <input type="text" name="isEnable" class="form-control" th:value="${user.isEnable}" readonly>
+              <input type="hidden" th:value="${user.id}" name="id">
+            </div>
+
+            <div class="col-12 text-center mt-3">
+              <button class="btn btn-primary px-4">Update </button>
+            </div>
+
+
+
+        </form>
+
+      </div>
+
+    </div>
+
+
+    <div class="card profile-card shadow-sm mt-4">
+      <div class="card-body">
+
+        <h4 class="text-center mb-3">Change Password</h4>
+
+
+        <form action="/admin/change-password" method="post">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <input type="password" name="currentPassword" class="form-control" placeholder="Current Password">
+            </div>
+
+            <div class="col-md-4">
+              <input type="password" name="newPassword" class="form-control" placeholder="New Password">
+            </div>
+
+            <div class="col-md-4">
+              <input type="password" name="confirmPassword" class="form-control" placeholder="Confirm Password">
+            </div>
+
+            <div class="col-12 text-center">
+              <button class="btn btn-warning px-4">Update Password</button>
+            </div>
+
+        </form>
+        </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  </div>
+  </div>
+</section>
 
 </html>

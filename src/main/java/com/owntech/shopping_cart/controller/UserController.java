@@ -193,6 +193,7 @@ public void addCommonUrls(Model model) {
   }
   @GetMapping("/orders-now")
   public String orderNow(@RequestParam("pid") Long productId, Principal p, Model m) {
+  
     UserDtls user = getLoggedInUserDetails(p);
     Product product= productService.getProductById(productId);
     Double orderPrice = product.getDiscountPrice();
