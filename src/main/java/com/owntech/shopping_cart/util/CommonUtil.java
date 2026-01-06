@@ -26,8 +26,7 @@ public class CommonUtil {
     private JavaMailSender mailSender;
     @Autowired
     private UserService userService;
-    @Value("${app.base-url}")
-private String appBaseUrl;
+    @Value("${base-url}")
 
 
 public Boolean sendWelcomeMail(UserDtls user)
@@ -110,29 +109,63 @@ public Boolean sendVerificationMail(UserDtls user, String verifyUrl)
 
 
 
-    public Boolean sendMail(String url, String recipientEmail) throws UnsupportedEncodingException, MessagingException{
+    // public Boolean sendMail(String url, String recipientEmail) throws UnsupportedEncodingException, MessagingException{
          
-        MimeMessage mimeMessage= mailSender.createMimeMessage();
-        MimeMessageHelper helper=new MimeMessageHelper(mimeMessage);
+    //     MimeMessage mimeMessage= mailSender.createMimeMessage();
+    //     MimeMessageHelper helper=new MimeMessageHelper(mimeMessage);
 
-        helper.setFrom("paramanikcse2023@gmail.com","Electrophilic");
+    //     helper.setFrom("paramanikcse2023@gmail.com","Electrophilic");
+    //     helper.setTo(recipientEmail);
+
+    //     String content="<p>Hello,</p>"
+    //             + "<p>You have requested to reset your password.</p>"
+    //             + "<p>Click the link below to change your password:</p>"
+    //             + "<p><a href=\"" + url + "\">Change my password</a></p>"
+    //             + "<br>"
+    //             + "<p>Ignore this email if you do remember your password, "
+    //             + "or you have not made the request.</p>";
+
+    //     helper.setSubject("Password Reset");
+    //     helper.setText(content, true);
+
+    //     mailSender.send(mimeMessage);
+
+    //     return true;
+    // }
+    public Boolean sendMail(String url, String recipientEmail) {
+
+    try {
+        System.out.println("📧 Sending reset mail to: " + recipientEmail);
+
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
+
+        helper.setFrom("paramanikcse2023@gmail.com", "Electrophilic");
         helper.setTo(recipientEmail);
-
-        String content="<p>Hello,</p>"
-                + "<p>You have requested to reset your password.</p>"
-                + "<p>Click the link below to change your password:</p>"
-                + "<p><a href=\"" + url + "\">Change my password</a></p>"
-                + "<br>"
-                + "<p>Ignore this email if you do remember your password, "
-                + "or you have not made the request.</p>";
-
         helper.setSubject("Password Reset");
-        helper.setText(content, true);
 
+        String content = """
+                <p>Hello,</p>
+                <p>You requested to reset your password.</p>
+                <p>
+                  <a href="%s">Click here to reset password</a>
+                </p>
+                <p>If you did not request this, ignore this email.</p>
+                """.formatted(url);
+
+        helper.setText(content, true);
         mailSender.send(mimeMessage);
 
+        System.out.println("✅ Mail sent successfully");
         return true;
+
+    } catch (Exception e) {
+        System.out.println("❌ Mail sending failed");
+        e.printStackTrace(); // 🔥 YOU WILL SEE THIS IN RENDER
+        return false;
     }
+}
+
 
     public static String generateUrl(HttpServletRequest request) {
 
