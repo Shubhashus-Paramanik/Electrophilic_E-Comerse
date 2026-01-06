@@ -40,6 +40,9 @@ public class UserDtls {
     private Integer failedAttempt;
     private Date lockTime;
     private String resetToken;
+    private Boolean emailVerified;
+    private String emailVerifyToken;
+    private String welcomeCoupon;
 
     // ✅ REQUIRED by JPA
     public UserDtls() {
@@ -174,6 +177,30 @@ public class UserDtls {
     public void setResetToken(String resetToken) {
         this.resetToken = resetToken;
     }
+    public Boolean getEmailVerified() {
+        return emailVerified;
+    
+    }
+    public void setEmailVerified(Boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+    public String getEmailVerifyToken() {
+        return emailVerifyToken;
+    }
+    public void setEmailVerifyToken(String emailVerifyToken) {
+        this.emailVerifyToken = emailVerifyToken;
+    }
+    public String getWelcomeCoupon() {
+        return welcomeCoupon;
+    }
+    public void setWelcomeCoupon(String welcomeCoupon) {
+        this.welcomeCoupon = welcomeCoupon;
+    }
+    
+  
+    
+
+
 
 
 }

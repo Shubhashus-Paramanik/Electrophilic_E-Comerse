@@ -81,10 +81,11 @@
                                     <tbody>
                                         <tr>
                                             <td>Price</td>
-                                            <td>:</td>
-                                            <td>&#8377; <span id="unitPrice" th:text="${orderPrice}"></span></td>
+                                            <td style="padding: 2px;">:</td>
+                                            <td>₹<span id="unitPrice" th:text="${orderPrice}"></span></td>
                                         </tr>
-                                        <td>
+                                        <tr>
+                                            <td colspan="3">
                                             <div class="d-flex align-items-center gap-2">
                                                 <button type="button" class="btn btn-sm btn-secondary"
                                                     th:onclick="|decreaseQty(${productStock})|"> - </button>
@@ -99,16 +100,17 @@
                                             <small class="text-muted">
                                                 Available: [[${productStock}]]
                                             </small>
-                                        </td>
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <td>Delivery Fees</td>
-                                            <td>:</td>
-                                            <td>&#8377; <span id="deliveryFee">99</span></td>
+                                            <td  style="padding: 2px;">:</td>
+                                            <td>&#8377; <span id="deliveryFee">49</span></td>
                                         </tr>
 
                                         <tr class="border-top border-primary-subtle">
                                             <td>Total Price</td>
-                                            <td>:</td>
+                                            <td  style="padding: 2px;">:</td>
                                             <td>&#8377; <span id="totalPrice" th:text="${totalOrderPrice}"></span></td>
                                         </tr>
                                     </tbody>

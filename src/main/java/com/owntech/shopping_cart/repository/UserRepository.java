@@ -14,5 +14,7 @@ public interface UserRepository extends JpaRepository<UserDtls, Long> {
 
     public UserDtls findByResetToken(String token);
 
+    public UserDtls findByEmailVerifyToken(String token);
+
    
 }

@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.security.Principal;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +68,8 @@ public class HomeController {
     private CartService cartService;
     @Autowired 
     private SupabaseStorageService supabaseStorageService;
+    @Autowired
+    private com.owntech.shopping_cart.repository.UserRepository userRepository;
       
     @Value("${SUPABASE_URL}")
     private String SUPABASE_URL;
@@ -235,19 +238,15 @@ public class HomeController {
 //     @PostMapping("/saveUser")
 //     public String saveUser(@ModelAttribute UserDtls user, @RequestParam("file") MultipartFile file, Model m,
 //             HttpSession session) throws IOException {
-
 //                  // 🔹 Check if user already exists by email
-
 //   UserDtls existingUser = userService.getUserByEmail(user.getEmail());
 //     if (existingUser != null) {
 //         session.setAttribute("errorMsg", "Email already registered! Please login or use another email.");
 //         return "redirect:/register";
 //     }
-
 //         String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
 //         user.setProfileImage(imageName);
 //         UserDtls savedUser = userService.saveUser(user);
-
 //         if (!ObjectUtils.isEmpty(savedUser)) {
 //             if (!file.isEmpty()) {
 //                 File saveFile = new ClassPathResource("static/img").getFile();
@@ -257,17 +256,15 @@ public class HomeController {
 //                 Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
 //             }
 //             session.setAttribute("succMsg", "Registration Successful!!");
-
 //         } else {
 //             session.setAttribute("errorMsg", "Something went wrong!!");
-
 //         }
 //         return "redirect:/register";
 //     }
 
 @PostMapping("/saveUser")
 public String saveUser(@ModelAttribute UserDtls user,
-                       @RequestParam("file") MultipartFile file,
+                       @RequestParam("file") MultipartFile file, HttpServletRequest request,
                        HttpSession session) throws Exception {
 
     // check if email exists
@@ -286,16 +283,67 @@ public String saveUser(@ModelAttribute UserDtls user,
 
     user.setProfileImage(imageUrl);
 
+    // 🔐 Generate email token
+    String verifyToken = UUID.randomUUID().toString();
+    user.setEmailVerifyToken(verifyToken);
+
+    // 🎁 Generate coupon
+    String coupon = "WELCOME" + (1000 + new Random().nextInt(9000));
+    user.setWelcomeCoupon(coupon);
 
     UserDtls savedUser = userService.saveUser(user);
 
+
+    // if (savedUser != null) {
+    //     // 📧 Send welcome email
+    //     try {
+    //         commonUtil.sendWelcomeMail(savedUser);
+    //          session.setAttribute("succMsg", "Registration Successful!");
+    //     } catch (Exception e) {
+    //         // e.printStackTrace(); // mail failure should NOT stop registration
+    //         session.setAttribute("errorMsg", "Registration failed!");
+    //         return "redirect:/register";
+    //     }
+    // }
+    // else{
+    //     session.setAttribute("errorMsg", "Registration failed!");
+    //     return "redirect:/register";
+    // }
+    
     if (savedUser != null) {
-        session.setAttribute("succMsg", "Registration Successful!");
-    } else {
-        session.setAttribute("errorMsg", "Registration failed!");
+
+        String verifyUrl =
+                CommonUtil.generateUrl(request)
+                + "/verify-email?token=" + verifyToken;
+
+        commonUtil.sendVerificationMail(savedUser, verifyUrl);
+
+        session.setAttribute("succMsg",
+                "Registration successful! Please verify your email.");
     }
 
-    return "redirect:/register";
+    return "login";
+}
+
+
+@GetMapping("/verify-email")
+public String verifyEmail(@RequestParam String token, Model model) {
+
+    UserDtls user = userRepository.findByEmailVerifyToken(token);
+
+    if (user == null) {
+        model.addAttribute("msg", "Invalid or expired verification link.");
+        return "message";
+    }
+
+    user.setEmailVerified(true);
+    user.setIsEnable(true);
+    user.setEmailVerifyToken(null);
+
+    userRepository.save(user);
+
+    model.addAttribute("msg", "Email verified successfully! You can login now.");
+    return "message";
 }
 
 
@@ -346,7 +394,7 @@ public String saveUser(@ModelAttribute UserDtls user,
     }
 
         @PostMapping("/reset-password")
-    public String resetPassword(@RequestParam String token,@RequestParam String password ,HttpSession session, Model m) {
+    public String resetPassword(@RequestParam String token,@RequestParam String password ,@RequestParam String cpassword,HttpSession session, Model m) {
 
         UserDtls userByResetToken = userService.getByResetToken(token);
        
@@ -354,6 +402,12 @@ public String saveUser(@ModelAttribute UserDtls user,
             m.addAttribute("errorMsg", "Your link is invalid or expired !!");
             return "message";
         }
+        if (!password.equals(cpassword)) {
+        m.addAttribute("errorMsg", "Passwords do not match");
+         m.addAttribute("token", token); // ⭐ KEEP TOKEN
+        return "reset_password";
+    }
+
         else{
             userByResetToken.setPassword(passwordEncoder.encode(password));
             userByResetToken.setResetToken(null);

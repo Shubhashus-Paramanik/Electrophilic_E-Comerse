@@ -183,7 +183,7 @@ public void addCommonUrls(Model model) {
     if (carts.size() > 0) {
       Double orderPrice = carts.get(carts.size() - 1).getTotalOrderPrice();
       //This line retrieves the grand total price of all items in the user's shopping cart by getting the last cart item's totalOrderPrice attribute.
-      Double totalOrderPrice = orderPrice + 99.0;//shipping 
+      Double totalOrderPrice = orderPrice + 49;//shipping 
       m.addAttribute("orderPrice", orderPrice);
       m.addAttribute("totalOrderPrice", totalOrderPrice);
       m.addAttribute("cartOrders","oder_cart");
@@ -197,7 +197,7 @@ public void addCommonUrls(Model model) {
     UserDtls user = getLoggedInUserDetails(p);
     Product product= productService.getProductById(productId);
     Double orderPrice = product.getDiscountPrice();
-    Double totalOrderPrice = orderPrice + 99.0;//shipping
+    Double totalOrderPrice = orderPrice + 49;//shipping
     Long product_stock=product.getStock();
     m.addAttribute("orderPrice", orderPrice);
     m.addAttribute("totalOrderPrice", totalOrderPrice);

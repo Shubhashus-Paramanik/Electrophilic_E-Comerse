@@ -127,7 +127,7 @@
                   <td>[[${o.orderDate}]]</td>
                   <td>[[${o.product.title}]]</td>
                   <td>Quantity : [[${o.quentity}]] <br> Price : [[${o.price}]] <br> Total Price : [[${o.quentity *
-                    o.price}]]<br> Fees : 99 <br> Total: [[${o.quentity * o.price}+99 ]] </td>
+                    o.price}]]<br> Fees : 49 <br> Total: [[${o.quentity * o.price}+49 ]] </td>
                   <td>[[${o.status}]]</td>
                   <td>
                     <form action="/admin/update-order-status" method="post">
@@ -220,9 +220,9 @@
         <p>
           <strong>Quantity:</strong> [[${orderDtls.quentity}]] <br>
           <strong>Price:</strong> ₹ [[${orderDtls.price}]] <br>
-          <strong>Fees:</strong> ₹ 99 <br>
+          <strong>Fees:</strong> ₹ 49 <br>
           <strong>Total:</strong>
-          ₹ [[${orderDtls.quentity * orderDtls.price + 99}]]
+          ₹ [[${orderDtls.quentity * orderDtls.price + 49}]]
         </p>
 
         <p class="text-muted mb-1">
@@ -286,8 +286,8 @@
         <p>
           <strong>Quantity:</strong> [[${o.quentity}]] <br>
           <strong>Price:</strong> ₹ [[${o.price}]] <br>
-          <strong>Fees:</strong> ₹ 99 <br>
-          <strong>Total:</strong> ₹ [[${o.quentity * o.price + 99}]]
+          <strong>Fees:</strong> ₹ 49 <br>
+          <strong>Total:</strong> ₹ [[${o.quentity * o.price + 49}]]
         </p>
 
         <p class="text-muted mb-1">

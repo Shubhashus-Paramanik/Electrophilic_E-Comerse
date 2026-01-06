@@ -26,6 +26,87 @@ public class CommonUtil {
     @Autowired
     private UserService userService;
 
+
+public Boolean sendWelcomeMail(UserDtls user)
+        throws MessagingException, UnsupportedEncodingException {
+
+    String subject = "Welcome to Electrophilic 🎉";
+
+    String content = """
+        <h2>Welcome to Electrophilic!</h2>
+        <p>Hello <b>%s</b>,</p>
+        <p>Thank you for creating an account with <b>Electrophilic</b>.</p>
+        <p>Your account has been successfully created.</p>
+
+        <hr>
+
+        <p><b>Account Details:</b></p>
+        <p>Email: %s</p>
+
+        <hr>
+
+        <p>You can now log in and start shopping with us.</p>
+
+        <p>Happy Shopping! 🛒</p>
+
+        <br>
+        <p>Regards,<br>
+        <b>Team Electrophilic</b></p>
+        """.formatted(user.getUserName(), user.getEmail());
+
+    sendHtmlMail(user.getEmail(), subject, content);
+    return true;
+}
+
+public Boolean sendVerificationMail(UserDtls user, String verifyUrl)
+        throws MessagingException, UnsupportedEncodingException {
+
+    String subject = "Verify your Electrophilic Account ✅";
+
+    String content = """
+        <div style="font-family:Arial;padding:20px;">
+            <h2 style="color:#ff9800;">Welcome to Electrophilic 🎉</h2>
+
+            <p>Hello <b>%s</b>,</p>
+
+            <p>Thank you for creating your account.</p>
+
+            <p><b>Your Welcome Coupon:</b>
+               <span style="color:green;">%s</span></p>
+
+            <p>Please verify your email to activate your account:</p>
+
+            <a href="%s"
+               style="
+               display:inline-block;
+               padding:12px 20px;
+               background:#ff9800;
+               color:white;
+               text-decoration:none;
+               border-radius:5px;
+               ">
+               Verify Email
+            </a>
+
+            <hr>
+
+            <p>If you didn’t create this account, ignore this email.</p>
+
+            <p>Happy Shopping 🛒<br>
+               <b>Team Electrophilic</b></p>
+        </div>
+        """.formatted(
+            user.getUserName(),
+            user.getWelcomeCoupon(),
+            verifyUrl
+        );
+
+    sendHtmlMail(user.getEmail(), subject, content);
+    return true;
+}
+
+
+
     public Boolean sendMail(String url, String recipientEmail) throws UnsupportedEncodingException, MessagingException{
          
         MimeMessage mimeMessage= mailSender.createMimeMessage();
@@ -162,8 +243,8 @@ public Boolean sendMailForProductOrder(
     }
 
     msg.append("<hr>")
-       .append("<p><b>Delivery:</b> ₹99</p>")
-       .append("<p><b>Total:</b> ₹").append(total + 99).append("</p>");
+       .append("<p><b>Delivery:</b> ₹49</p>")
+       .append("<p><b>Total:</b> ₹").append(total + 49).append("</p>");
 
     sendHtmlMail(user.getEmail(), "Order Confirmation", msg.toString());
 }

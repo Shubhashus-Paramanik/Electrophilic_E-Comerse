@@ -68,7 +68,8 @@ public void addCommonUrls(Model model) {
     @Override
     public UserDtls saveUser(UserDtls user) {
         user.setRole("ROLE_USER");
-        user.setIsEnable(true);
+        user.setIsEnable(false);
+        user.setEmailVerified(false);
         user.setAccountNonLocked(true);
         user.setFailedAttempt(0);
         String encodePassword = passwordEncoder.encode(user.getPassword());

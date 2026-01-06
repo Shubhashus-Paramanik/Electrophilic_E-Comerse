@@ -197,17 +197,55 @@ public List<ProductOrder> getOrderByUsersort(Long userId) {
 }
 
 
-    @Override
-    public ProductOrder updateOrderStatus(Long id, String status) {
-     Optional<ProductOrder> findById=productOrderRepository.findById(id);
-     if(findById.isPresent()){
-     ProductOrder productOrder = findById.get();
-     productOrder.setStatus(status);
-     ProductOrder updateOrder= productOrderRepository.save(productOrder);
-     return updateOrder;
-     }
-     return null;
+    // @Override
+    // public ProductOrder updateOrderStatus(Long id, String status) {
+
+    //  Optional<ProductOrder> findById=productOrderRepository.findById(id);
+
+    //  if(findById.isPresent()){
+
+    //    ProductOrder productOrder = findById.get();
+    //    productOrder.setStatus(status);
+    //    ProductOrder updateOrder= productOrderRepository.save(productOrder);
+    //    return updateOrder;
+    //  }
+     
+    //  return null;
+    // }
+
+    @Transactional
+@Override
+public ProductOrder updateOrderStatus(Long id, String status) {
+
+    Optional<ProductOrder> opt = productOrderRepository.findById(id);
+
+    if (opt.isEmpty()) {
+        return null;
     }
+
+    ProductOrder order = opt.get();
+
+    // 🚫 Prevent double cancel
+    if (OrderStatus.CANCEL.getName().equals(order.getStatus())) {
+        return order;
+    }
+
+    // ✅ Restore stock ONLY if cancelling
+    if (OrderStatus.CANCEL.getName().equals(status)) {
+
+        Product product = order.getProduct();
+        int cancelQty = order.getQuentity();
+
+        // 🔁 restore stock
+        product.setStock(product.getStock() + cancelQty);
+        productService.saveProduct(product);
+    }
+
+    // Update order status
+    order.setStatus(status);
+    return productOrderRepository.save(order);
+}
+
 
     @Override
     public List<ProductOrder> getAllOrders() {
