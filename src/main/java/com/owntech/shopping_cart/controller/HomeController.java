@@ -382,7 +382,7 @@ public String verifyEmail(@RequestParam String token, Model model) {
             }
         }
 
-        return "redirect:/forgot-password";
+        return "redirect:/forgot_password";
 
     }
 
