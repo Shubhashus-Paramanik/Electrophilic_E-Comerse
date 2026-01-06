@@ -68,28 +68,25 @@
                       <hr>
                       
                       <div class="card shadow bg-body-tertiary rounded">
-                        <div class="card-body">
+                        <!-- <div class="card-body"> -->
                             <table class="table table-borderless">
                                 <tbody>
                                     <tr>
-                                        <td>Sub Total</td>
-                                        <td>:</td>
-                                        <td>&#8377; [[${orderPrice}]]</td>
+                                        <td class="td-price">Sub Total</td>
+                                        <td colspan="2">: &#8377; [[${orderPrice}]]</td>
                                     </tr>
                                     <tr>
-                                        <td>Delivery Fees</td>
-                                        <td>:</td>
-                                        <td>&#8377; 49</td>
+                                        <td class="td-tax">Delivery Fees</td>
+                                        <td colspan="2">: &#8377; 49</td>
                                     </tr>
                                     
                                     <tr class="border-top border-primary-subtle">
-                                        <td>Grand Total</td>
-                                        <td>:</td>
-                                        <td>&#8377; [[${totalOrderPrice}]]</td>
+                                        <td class="td-price">Grand Total</td>
+                                        <td colspan="2">: &#8377; [[${totalOrderPrice}]]</td>
                                     </tr>
                                 </tbody>
                             </table>
-                        </div>
+                        <!-- </div> -->
                       </div>
                     
                     <div class="card shadow p-3 mb-5 mt-3 bg-body-tertiary rounded">

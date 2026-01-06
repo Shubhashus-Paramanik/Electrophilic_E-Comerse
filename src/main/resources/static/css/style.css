@@ -163,6 +163,8 @@ header{
 /* USER DROPDOWN */
 .user-dropdown {
   position: relative;
+  z-index: 1050;
+  /* z-index: 10000; */
 }
 
 /* trigger icon */
@@ -192,7 +194,7 @@ header{
   display: none;
   /* top: auto; */
   right: 0;
-  background: rgba(75, 233, 196, 0.5);
+  background: #99efde;
   min-width: 100px;
   border-radius: 8px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.15);
@@ -200,7 +202,7 @@ header{
   flex-direction: row;
   /* flex-direction-column */
   overflow: hidden;
-  z-index: 1000;
+  z-index: 1051;
 }
 
 /* dropdown items */
@@ -805,6 +807,14 @@ footer .btn-outline-light:hover {
 .view_p_disc{
   padding: 5px;
 }
+}
+
+
+.td-price{
+  width: 40%;
+}
+.td-tax{
+  width: 50%;
 }
 @media (max-width: 412px) {
   .view_image_product {
@@ -1624,7 +1634,7 @@ admin product page
   }
   .product-sidebar {
     position: relative;
-    z-index: 100;
+    /* z-index: 100; */
   }
 
   .product-main {
@@ -2008,6 +2018,10 @@ height: auto;
 
 
 }
+
+
+
+
 
 @media (max-width: 768px) {
   .section-title {

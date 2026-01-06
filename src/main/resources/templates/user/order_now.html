@@ -3,7 +3,7 @@
 
 
     <section>
-        <div class="container  p-5">
+        <div class="container  p-3">
             <form action="/user/save-orderNow" method="post">
                 <input type="hidden" name="productId" th:value="${productId}">
                 <div class="row">
@@ -76,13 +76,13 @@
                         <hr>
 
                         <div class="card shadow bg-body-tertiary rounded">
-                            <div class="card-body">
-                                <table class="table table-borderless">
+                            <!-- <div class="card-body"> -->
+                                <table class="table table-borderless ">
                                     <tbody>
                                         <tr>
-                                            <td>Price</td>
-                                            <td style="padding: 2px;">:</td>
-                                            <td>₹<span id="unitPrice" th:text="${orderPrice}"></span></td>
+                                            <td class="td-price">Price</td>
+                                            <td >: ₹ <span id="unitPrice" th:text="${orderPrice}"></span></td>
+                                            
                                         </tr>
                                         <tr>
                                             <td colspan="3">
@@ -92,7 +92,7 @@
 
                                                 <input type="number" id="qtyInput" name="quantity" value="1" min="1"
                                                     th:attr="max=${productStock}" readonly
-                                                    class="form-control text-center" style="width:60px;">
+                                                    class="form-control text-center" style="width:100px;">
 
                                                 <button type="button" class="btn btn-sm btn-secondary"
                                                     th:onclick="|increaseQty(${productStock})|"> +</button>
@@ -103,19 +103,19 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Delivery Fees</td>
-                                            <td  style="padding: 2px;">:</td>
-                                            <td>&#8377; <span id="deliveryFee">49</span></td>
+                                            <td class="td-tax">Delivery Fees</td>
+                                            <td  >: &#8377; <span id="deliveryFee">49</span></td>
+                                           
                                         </tr>
 
                                         <tr class="border-top border-primary-subtle">
-                                            <td>Total Price</td>
-                                            <td  style="padding: 2px;">:</td>
-                                            <td>&#8377; <span id="totalPrice" th:text="${totalOrderPrice}"></span></td>
+                                            <td class="td-price">Total Price</td>
+                                            <td >: &#8377; <span id="totalPrice" th:text="${totalOrderPrice}"></span></td>
+                                            
                                         </tr>
                                     </tbody>
                                 </table>
-                            </div>
+                            <!-- </div> -->
                         </div>
 
                         <div class="card shadow p-3 mb-5 mt-3 bg-body-tertiary rounded">
