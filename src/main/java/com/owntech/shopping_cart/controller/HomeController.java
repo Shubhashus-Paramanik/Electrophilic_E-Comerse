@@ -99,6 +99,9 @@ public class HomeController {
      @Value("${EICON}")
      private String EICON;
 
+     @Value("${app.base-url}")
+private String appBaseUrl;
+
     // send base url to view
     @ModelAttribute
     public void addCommonUrls(Model model) {
@@ -365,8 +368,9 @@ public String verifyEmail(@RequestParam String token, Model model) {
            String resetToken= UUID.randomUUID().toString();
             userService.updateUserResetToken(resetToken,email);
 
-            //Generate url to reset password  http://localhost:8080/reset-password?token=abcd1234
-            String url= CommonUtil.generateUrl(request)+"/reset-password?token="+resetToken;
+            //Generate url to reset password  http://localhost:8080/reset-password?token=abcd1234 
+            // String url= CommonUtil.generateUrl(request)+"/reset-password?token="+resetToken;
+            String url = appBaseUrl + "/reset-password?token="+resetToken;
 
             Boolean sendMail = commonUtil.sendMail(url,email);
 

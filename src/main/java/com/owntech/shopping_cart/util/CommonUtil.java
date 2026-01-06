@@ -5,6 +5,7 @@ import java.security.Principal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,8 @@ public class CommonUtil {
     private JavaMailSender mailSender;
     @Autowired
     private UserService userService;
+    @Value("${app.base-url}")
+private String appBaseUrl;
 
 
 public Boolean sendWelcomeMail(UserDtls user)
