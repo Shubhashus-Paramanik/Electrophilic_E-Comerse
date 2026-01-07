@@ -357,72 +357,72 @@ public String verifyEmail(@RequestParam String token, Model model) {
 
     }
 
-    // @PostMapping("/forgot-password")
-    // public String processForgotPassword(@RequestParam String email, HttpSession session, Model m, HttpServletRequest request) throws UnsupportedEncodingException, MessagingException {
-    //     UserDtls userEmail = userService.getUserByEmail(email);
-
-    //     if (ObjectUtils.isEmpty(userEmail)) {
-    //         session.setAttribute("errorMsg", "invalid email");
-    //     } else {
-
-    //        String resetToken= UUID.randomUUID().toString();
-    //         userService.updateUserResetToken(resetToken,email);
-
-            
-    //         String url = appBaseUrl + "/reset-password?token="+resetToken;
-
-    //         Boolean sendMail = commonUtil.sendMail(url,email);
-
-    //         if (sendMail) {
-    //             session.setAttribute("succMsg", "check your email...password Reset link sent");
-    //         }
-    //         else{
-    //             session.setAttribute("errorMsg", "Something went wrong on serverv ! Email not send");
-    //         }
-    //     }
-
-    //     return "redirect:/forgot-password";
-
-    // }
-
     @PostMapping("/forgot-password")
-public String processForgotPassword(
-        @RequestParam String email,
-        HttpSession session,
-        HttpServletRequest request) {
-
-    try {
+    public String processForgotPassword(@RequestParam String email, HttpSession session, Model m, HttpServletRequest request) throws UnsupportedEncodingException, MessagingException {
         UserDtls userEmail = userService.getUserByEmail(email);
 
         if (ObjectUtils.isEmpty(userEmail)) {
-            session.setAttribute("errorMsg", "Invalid email address");
-            return "redirect:/forgot-password";
-        }
-
-        String resetToken = UUID.randomUUID().toString();
-        userService.updateUserResetToken(resetToken, email);
-
-        String url = appBaseUrl + "/reset-password?token=" + resetToken;
-
-        boolean sendMail = commonUtil.sendMail(url, email);
-
-        if (sendMail) {
-            session.setAttribute("succMsg",
-                    "Password reset link sent to your email.");
+            session.setAttribute("errorMsg", "invalid email");
         } else {
-            session.setAttribute("errorMsg",
-                    "Mail service failed. Try again later.");
+
+           String resetToken= UUID.randomUUID().toString();
+            userService.updateUserResetToken(resetToken,email);
+
+            
+            String url = appBaseUrl + "/reset-password?token="+resetToken;
+
+            Boolean sendMail = commonUtil.sendMail(url,email);
+
+            if (sendMail) {
+                session.setAttribute("succMsg", "check your email...password Reset link sent");
+            }
+            else{
+                session.setAttribute("errorMsg", "Something went wrong on serverv ! Email not send");
+            }
         }
 
-    } catch (Exception e) {
-        // 🔥 THIS IS WHY YOU NEVER SAW THE ERROR
-        e.printStackTrace();
-        session.setAttribute("errorMsg",
-                "Something went wrong while sending email.");
+        return "redirect:/forgot-password";
+
     }
 
-    return "redirect:/forgot-password";
-}
+//     @PostMapping("/forgot-password")
+// public String processForgotPassword(
+//         @RequestParam String email,
+//         HttpSession session,
+//         HttpServletRequest request) {
+
+//     try {
+//         UserDtls userEmail = userService.getUserByEmail(email);
+
+//         if (ObjectUtils.isEmpty(userEmail)) {
+//             session.setAttribute("errorMsg", "Invalid email address");
+//             return "redirect:/forgot-password";
+//         }
+
+//         String resetToken = UUID.randomUUID().toString();
+//         userService.updateUserResetToken(resetToken, email);
+
+//         String url = appBaseUrl + "/reset-password?token=" + resetToken;
+
+//         boolean sendMail = commonUtil.sendMail(url, email);
+
+//         if (sendMail) {
+//             session.setAttribute("succMsg",
+//                     "Password reset link sent to your email.");
+//         } else {
+//             session.setAttribute("errorMsg",
+//                     "Mail service failed. Try again later.");
+//         }
+
+//     } catch (Exception e) {
+//         // 🔥 THIS IS WHY YOU NEVER SAW THE ERROR
+//         e.printStackTrace();
+//         session.setAttribute("errorMsg",
+//                 "Something went wrong while sending email.");
+//     }
+
+//     return "redirect:/forgot-password";
+// }
 
 
     @GetMapping("/reset-password")
