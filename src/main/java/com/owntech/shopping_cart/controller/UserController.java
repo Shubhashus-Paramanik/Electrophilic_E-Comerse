@@ -19,9 +19,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.owntech.shopping_cart.model.Cart;
 import com.owntech.shopping_cart.model.Category;
+import com.owntech.shopping_cart.model.Order;
 import com.owntech.shopping_cart.model.OrderRequest;
 import com.owntech.shopping_cart.model.Product;
-import com.owntech.shopping_cart.model.ProductOrder;
 import com.owntech.shopping_cart.model.UserDtls;
 import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
@@ -183,7 +183,11 @@ public void addCommonUrls(Model model) {
     if (carts.size() > 0) {
       Double orderPrice = carts.get(carts.size() - 1).getTotalOrderPrice();
       //This line retrieves the grand total price of all items in the user's shopping cart by getting the last cart item's totalOrderPrice attribute.
-      Double totalOrderPrice = orderPrice + 49;//shipping 
+      Double totalOrderPrice = orderPrice;
+      
+      if(totalOrderPrice<499){
+      totalOrderPrice +=49;//shipping 
+       }
       m.addAttribute("orderPrice", orderPrice);
       m.addAttribute("totalOrderPrice", totalOrderPrice);
       m.addAttribute("cartOrders","oder_cart");
@@ -197,7 +201,13 @@ public void addCommonUrls(Model model) {
     UserDtls user = getLoggedInUserDetails(p);
     Product product= productService.getProductById(productId);
     Double orderPrice = product.getDiscountPrice();
-    Double totalOrderPrice = orderPrice + 49;//shipping
+    Double totalOrderPrice;
+    if(orderPrice < 499){
+     totalOrderPrice = orderPrice + 49;//shipping
+   }
+    else{
+       totalOrderPrice=orderPrice;
+    }
     Long product_stock=product.getStock();
     m.addAttribute("orderPrice", orderPrice);
     m.addAttribute("totalOrderPrice", totalOrderPrice);
@@ -255,8 +265,7 @@ public void addCommonUrls(Model model) {
   @GetMapping("/user-orders")
   public String myOrder(Model m, Principal p) {
     UserDtls loginUser = getLoggedInUserDetails(p);
-    // List<ProductOrder> orders = orderService.getOrderByUser(loginUser.getId());
-        List<ProductOrder> orders = orderService.getOrderByUsersort(loginUser.getId());
+    List<Order> orders = orderService.getOrdersByUser(loginUser.getId());
 
     m.addAttribute("orders", orders);
     return "user/my_orders";
@@ -270,16 +279,17 @@ public void addCommonUrls(Model model) {
     for (OrderStatus orderSt : values) {
       if (orderSt.getId().equals(st)) {
         status = orderSt.getName();
-        
+
       }
     }
-    ProductOrder updateOrder = orderService.updateOrderStatus(id, status);
+    Order updateOrder = orderService.updateOrderStatusByOrderId(orderService.getOrderById(id).getOrderId(), status);
+    // TODO: Update email sending for new Order entity
     try {
       commonUtil.sendMailForProductOrder(updateOrder, status);
     } catch (UnsupportedEncodingException e) {
-     
-    } 
-         
+    
+    }
+
     if (!ObjectUtils.isEmpty(updateOrder)) {
       session.setAttribute("succMsg", "Status update");
     } else {

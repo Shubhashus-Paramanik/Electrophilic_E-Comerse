@@ -10,13 +10,15 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
-import com.owntech.shopping_cart.model.ProductOrder;
+import com.owntech.shopping_cart.model.Order;
+import com.owntech.shopping_cart.model.OrderItem;
 import com.owntech.shopping_cart.model.UserDtls;
 import com.owntech.shopping_cart.service.UserService;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpServletRequest;
+
 
 
 @Component
@@ -28,6 +30,12 @@ public class CommonUtil {
     private UserService userService;
     @Value("${base-url}")
     private String appBaseUrl;
+//     @Value("${app.mail.from}")
+// private String fromEmail;
+
+// @Value("${app.mail.name}")
+// private String fromName;
+
 
 
 public Boolean sendWelcomeMail(UserDtls user)
@@ -115,7 +123,8 @@ public Boolean sendVerificationMail(UserDtls user, String verifyUrl)
         MimeMessage mimeMessage= mailSender.createMimeMessage();
         MimeMessageHelper helper=new MimeMessageHelper(mimeMessage);
 
-        helper.setFrom("paramanikcse2023@gmail.com","Electrophilic");
+    //    helper.setFrom(fromEmail, fromName);
+    helper.setFrom("paramanikcse2023@gmail.com","Electrophilic");
         helper.setTo(recipientEmail);
 
         String content="<p>Hello,</p>"
@@ -172,40 +181,16 @@ public Boolean sendVerificationMail(UserDtls user, String verifyUrl)
         
     }
 
-    // String msg=null;
-    // public Boolean sendMailForProductOrder(ProductOrder order,String status) throws MessagingException, UnsupportedEncodingException{
-    //    String msg="<p>Hello [[name]]</p>"+
-    //         "<P>Thank your order <b>[[orderStatus]]</b></p>" + 
-    //         "<p><b>Product Details : </b></p>"+
-    //         "<p>Name : [[productName]]</p>"+
-    //         "<p>Quantity : [[quantity]]</p>"+
-    //         "<p>Price : [[price]]</p>"+
-    //         "<p>Price : [[price]]</p>"+
-    //         "<p>Payment : [[paymentType]]</p>";
-    //     MimeMessage mimeMessage1= mailSender.createMimeMessage();
-    //     MimeMessageHelper helper=new MimeMessageHelper(mimeMessage1);
-    //     helper.setFrom("paramanikcse2023@gmail.com","Own Tech");
-    //     helper.setTo(order.getOrderAddress().getEmail());
-    //     msg = msg.replace("[[name]]", order.getOrderAddress().getFirstName());
-    //     msg = msg.replace("[[orderStatus]]", status);
-    //     msg = msg.replace("[[productName]]", order.getProduct().getTitle());
-    //     msg = msg.replace("[[quantity]]", order.getQuentity().toString());
-    //     msg = msg.replace("[[price]]", order.getPrice().toString());
-    //     msg = msg.replace("[[paymentType]]", order.getPaymentType());
-    //     helper.setSubject("Product Order Status");
-    //     helper.setText(msg, true);
-    //     mailSender.send(mimeMessage1);
-    //     return true;
-    // }
-
 public Boolean sendMailForProductOrder(
-        ProductOrder order,
+        Order order,
         String status
 ) throws MessagingException, UnsupportedEncodingException {
 
     StringBuilder msg = new StringBuilder();
 
-    double itemTotal = order.getPrice() * order.getQuentity();
+    // For Buy Now orders, there's only one OrderItem
+    OrderItem item = order.getOrderItems().get(0);
+    double itemTotal = item.getPrice() * item.getQuantity();
 
     msg.append("<h3>Hello ")
        .append(order.getOrderAddress().getFirstName())
@@ -219,9 +204,9 @@ public Boolean sendMailForProductOrder(
 
     msg.append("<p><b>Product Details</b></p>")
        .append("<p>")
-       .append("<b>Name:</b> ").append(order.getProduct().getTitle()).append("<br>")
-       .append("<b>Quantity:</b> ").append(order.getQuentity()).append("<br>")
-       .append("<b>Unit Price:</b> ₹").append(order.getPrice()).append("<br>")
+       .append("<b>Name:</b> ").append(item.getProduct().getTitle()).append("<br>")
+       .append("<b>Quantity:</b> ").append(item.getQuantity()).append("<br>")
+       .append("<b>Unit Price:</b> ₹").append(item.getPrice()).append("<br>")
        .append("<b>Item Total:</b> ₹").append(itemTotal).append("<br>")
        .append("<b>Payment Method:</b> ").append(order.getPaymentType())
        .append("</p>");
@@ -240,7 +225,7 @@ public Boolean sendMailForProductOrder(
 }
 
 
-    public void sendCombinedOrderMail(UserDtls user, List<ProductOrder> orders ) throws MessagingException, UnsupportedEncodingException {
+    public void sendCombinedOrderMail(UserDtls user, List<Order> orders ) throws MessagingException, UnsupportedEncodingException {
 
     StringBuilder msg = new StringBuilder();
     msg.append("<h3>Hello ").append(user.getUserName()).append("</h3>");
@@ -248,20 +233,23 @@ public Boolean sendMailForProductOrder(
 
     double total = 0;
 
-    for (ProductOrder o : orders) {
-        
-        double itemTotal = o.getPrice() * o.getQuentity();
+    for (Order order : orders) {
+        msg.append("<h4>Order ID: ").append(order.getOrderId()).append("</h4>");
 
-        msg.append("<hr>")
-           .append("<p><b>")
-           .append(o.getProduct().getTitle())
-           .append("</b><br>")
-           .append("Qty: ").append(o.getQuentity()).append("<br>")
-           .append("Price: ₹").append(o.getPrice())
-           .append("<b> | Item Total: ₹").append(itemTotal).append("</b>")
-           .append("</p>");
+        for (OrderItem item : order.getOrderItems()) {
+            double itemTotal = item.getPrice() * item.getQuantity();
 
-        total += o.getPrice() * o.getQuentity();
+            msg.append("<hr>")
+               .append("<p><b>")
+               .append(item.getProduct().getTitle())
+               .append("</b><br>")
+               .append("Qty: ").append(item.getQuantity()).append("<br>")
+               .append("Price: ₹").append(item.getPrice())
+               .append("<b> | Item Total: ₹").append(itemTotal).append("</b>")
+               .append("</p>");
+
+            total += item.getPrice() * item.getQuantity();
+        }
     }
 
     msg.append("<hr>")
@@ -278,6 +266,7 @@ public void sendHtmlMail(String to, String subject, String htmlContent)
     MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
     helper.setFrom("paramanikcse2023@gmail.com", "Electrophilic");
+    // helper.setFrom(fromEmail, fromName);
     helper.setTo(to);
     helper.setSubject(subject);
     helper.setText(htmlContent, true); // true = HTML

@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import com.owntech.shopping_cart.model.Product;
+import com.owntech.shopping_cart.repository.OrderItemRepository;
 import com.owntech.shopping_cart.repository.ProductRepository;
-import com.owntech.shopping_cart.repository.ProductOrderRepository;
 import com.owntech.shopping_cart.service.ProductService;
 
 
@@ -23,7 +23,7 @@ public class ProductServiceImpl implements ProductService{
     private ProductRepository productRepository;
 
     @Autowired
-    private ProductOrderRepository productOrderRepository;
+    private OrderItemRepository orderItemRepository;
 
     @Override
     public Product saveProduct(Product product) {
@@ -140,7 +140,7 @@ public class ProductServiceImpl implements ProductService{
   public List<Product> getTrendingProducts() {
     // Get trending products (most ordered) using the repository query
     // This already returns List<Product> sorted by order count DESC
-    List<Product> trendingProducts = productOrderRepository.findTrendingProducts();
+    List<Product> trendingProducts = orderItemRepository.findTrendingProducts();
     
     // Limit to top 10 and return
     return trendingProducts.stream()
@@ -151,7 +151,7 @@ public class ProductServiceImpl implements ProductService{
   @Override
   public List<Product> getTrendingProductsWithOffset(Integer limit, Integer offset) {
     // Get trending products with specified limit and offset
-    return productOrderRepository.findTrendingProductsWithLimit(limit, offset);
+    return orderItemRepository.findTrendingProductsWithLimit(limit, offset);
   }
   
     

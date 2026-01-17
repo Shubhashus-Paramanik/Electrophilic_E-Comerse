@@ -364,12 +364,21 @@ document.addEventListener('DOMContentLoaded', function() {
 // controll the quantity of the buy_now
 
 const unitPrice = parseFloat(document.getElementById("unitPrice").innerText);
-const deliveryFee = parseFloat(document.getElementById("deliveryFee").innerText);
+// const deliveryFee = parseFloat(document.getElementById("deliveryFee").innerText);
+
+const FREE_DELIVERY_LIMIT = 499;
+const DELIVERY_CHARGE = 49;
 
 function updateTotal() {
     const qty = parseInt(document.getElementById("qtyInput").value);
-    const total = (unitPrice * qty) + deliveryFee;
-    document.getElementById("totalPrice").innerText = total.toFixed(2);
+    const total = (unitPrice * qty);
+   
+    let deliveryFee=0;
+    if (total<=FREE_DELIVERY_LIMIT){
+        deliveryFee= DELIVERY_CHARGE;
+    }
+    // document.getElementById("deliveryFee").innerText = deliveryFee;
+    document.getElementById("totalPrice").innerText = (total + deliveryFee).toFixed(2);
   }
 
 

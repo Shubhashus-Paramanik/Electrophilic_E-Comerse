@@ -1,25 +1,24 @@
 package com.owntech.shopping_cart.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
-// import lombok.AllArgsConstructor;
-// import lombok.Getter;
-// import lombok.NoArgsConstructor;
-// import lombok.Setter;
+import jakarta.persistence.Table;
 
-// @AllArgsConstructor
-// @NoArgsConstructor
-// @Setter
-// @Getter
 @Entity
-public class ProductOrder {
+@Table(name = "orders")
+public class Order {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,25 +27,26 @@ public class ProductOrder {
     private LocalDate orderDate;
 
     @ManyToOne
-    private Product product;
-    private Double price;
-    private Integer quentity;
-
-    @ManyToOne
     private UserDtls user;
+
     private String status;
     private String paymentType;
 
     @OneToOne(cascade = CascadeType.ALL)
     private OrderAddress orderAddress;
-    private String orderGroupId;
 
-     // ✅ REQUIRED by JPA
-    public ProductOrder() {
-    }
+    private Double totalAmount;
 
-    // ---------- Getters & Setters ----------
+    @Enumerated(EnumType.STRING)
+    private OrderType orderType;
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<OrderItem> orderItems;
+
+    // Default constructor
+    public Order() {}
+
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -69,30 +69,6 @@ public class ProductOrder {
 
     public void setOrderDate(LocalDate orderDate) {
         this.orderDate = orderDate;
-    }
-
-    public Product getProduct() {
-        return product;
-    }
-
-    public void setProduct(Product product) {
-        this.product = product;
-    }
-
-    public Double getPrice() {
-        return price;
-    }
-
-    public void setPrice(Double price) {
-        this.price = price;
-    }
-
-    public Integer getQuentity() {
-        return quentity;
-    }
-
-    public void setQuentity(Integer quentity) {
-        this.quentity = quentity;
     }
 
     public UserDtls getUser() {
@@ -127,12 +103,27 @@ public class ProductOrder {
         this.orderAddress = orderAddress;
     }
 
-    public String getOrderGroupId() {
-        return orderGroupId;
+    public Double getTotalAmount() {
+        return totalAmount;
     }
 
-    public void setOrderGroupId(String orderGroupId) {
-        this.orderGroupId = orderGroupId;
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
+    public OrderType getOrderType() {
+        return orderType;
+    }
+
+    public void setOrderType(OrderType orderType) {
+        this.orderType = orderType;
+    }
+
+    public List<OrderItem> getOrderItems() {
+        return orderItems;
+    }
+
+    public void setOrderItems(List<OrderItem> orderItems) {
+        this.orderItems = orderItems;
+    }
 }

@@ -22,8 +22,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.owntech.shopping_cart.model.Category;
+import com.owntech.shopping_cart.model.Order;
 import com.owntech.shopping_cart.model.Product;
-import com.owntech.shopping_cart.model.ProductOrder;
 import com.owntech.shopping_cart.model.UserDtls;
 import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
@@ -263,10 +263,8 @@ public String loadEditCategory(@PathVariable("id") Long id, Model model) {
 // @PostMapping("/updateCategory")
 // public String updateCategory(@ModelAttribute Category category,
 // @RequestParam("file") MultipartFile file, HttpSession session) throws IOException{
-
 //   Category oldCategory=categoryService.getCategoryById(category.getId());
 //   String imageName=file.isEmpty()?oldCategory.getImageName(): file.getOriginalFilename();
-
 //   if(!ObjectUtils.isEmpty(category)){
 //     oldCategory.setName(category.getName());
 //     oldCategory.setIsActive(category.getIsActive());
@@ -274,21 +272,17 @@ public String loadEditCategory(@PathVariable("id") Long id, Model model) {
 //   }
 //   Category updateCategory=categoryService.saveCategory(oldCategory);
 //   if(!ObjectUtils.isEmpty(updateCategory)){
-
 //     if(!file.isEmpty()){
 //       File saveFile=new ClassPathResource("static/img").getFile();
 //          Path path= Paths.get(saveFile.getAbsolutePath()+File.separator+"category"+File.separator+file.getOriginalFilename());
 //           System.out.println(path);
 //           Files.copy(file.getInputStream(),path,StandardCopyOption.REPLACE_EXISTING); 
-
 //     }
 //     session.setAttribute("succMsg","Category update success");
 //   }
 //   else{
 //     session.setAttribute("errorMsg","something wrong on server");
 //   }
-
-
 //   return "redirect:/admin/loadEditCategory/"+category.getId();
 // }
 
@@ -859,27 +853,53 @@ if(f){
     }
 
 // THIS IS ORDER MANAGEMENT CONTROLLER METHOD
-     @GetMapping("/orders")
-    public String getAllOrders(Model m,@RequestParam(name ="pageNo",defaultValue = "0") Integer pageNo,
-          @RequestParam(name="pageSize",defaultValue = "10")Integer pageSize){
-      // List<ProductOrder> allOrders= orderService.getAllOrders();
-      // m.addAttribute("orders", allOrders);
-      // m.addAttribute("srch", false);
+    //  @GetMapping("/orders")
+    // public String getAllOrders(Model m,@RequestParam(name ="pageNo",defaultValue = "0") Integer pageNo,
+    //       @RequestParam(name="pageSize",defaultValue = "10")Integer pageSize){
+    //     Page<Order> page = orderService.getAllOrdersPaginationNew(pageNo, pageSize);
+    //   m.addAttribute("orders", page.getContent());
+    //   m.addAttribute("srch", false);
+    //     m.addAttribute("pageNo", page.getNumber());
+    //     m.addAttribute("pageSize", pageSize);
+    //     m.addAttribute("totalElements", page.getTotalElements());
+    //     m.addAttribute("totalPages", page.getTotalPages());
+    //     m.addAttribute("isFirst", page.isFirst());
+    //     m.addAttribute("isLast", page.isLast());
+    //   return "admin/orders";
+    // }
+    @GetMapping("/orders")
+public String getAllOrders(
+        Model m,
+        @RequestParam(name = "status", required = false) String status,
+        @RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
+        @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
 
-        // Page<ProductOrder> page= orderService.getAllOrdersPagination(pageNo,pageSize);
-        Page<ProductOrder> page = orderService.getAllOrdersSorted(pageNo, pageSize);
+    Page<Order> page;
 
-      m.addAttribute("orders", page.getContent());
-      m.addAttribute("srch", false);
-
-        m.addAttribute("pageNo", page.getNumber());
-        m.addAttribute("pageSize", pageSize);
-        m.addAttribute("totalElements", page.getTotalElements());
-        m.addAttribute("totalPages", page.getTotalPages());
-        m.addAttribute("isFirst", page.isFirst());
-        m.addAttribute("isLast", page.isLast()); 
-      return "admin/orders";
+    if (status != null && !status.isBlank()) {
+        // FILTER BY STATUS
+        page = orderService.getOrdersByStatusPagination(status, pageNo, pageSize);
+        m.addAttribute("currentStatus", status);
+    } else {
+        // ALL ORDERS
+        page = orderService.getAllOrdersPaginationNew(pageNo, pageSize);
+        // new add
+        m.addAttribute("currentStatus", null);
     }
+
+    m.addAttribute("orders", page.getContent());
+    m.addAttribute("srch", false);
+
+    m.addAttribute("pageNo", page.getNumber());
+    m.addAttribute("pageSize", pageSize);
+    m.addAttribute("totalElements", page.getTotalElements());
+    m.addAttribute("totalPages", page.getTotalPages());
+    m.addAttribute("isFirst", page.isFirst());
+    m.addAttribute("isLast", page.isLast());
+
+    return "admin/orders";
+}
+
 
       @PostMapping("/update-order-status")
   public String updateOrderStatus(@RequestParam Long id, @RequestParam Integer st, HttpSession session) throws UnsupportedEncodingException, MessagingException {
@@ -889,11 +909,12 @@ if(f){
     for (OrderStatus orderSt : values) {
       if (orderSt.getId().equals(st)) {
         status = orderSt.getName();
-        
+
       }
     }
-    ProductOrder updateOrder = orderService.updateOrderStatus(id, status);
+    Order updateOrder = orderService.updateOrderStatusByOrderId(orderService.getOrderById(id).getOrderId(), status);
 
+    // TODO: Update email sending for new Order entity
     commonUtil.sendMailForProductOrder(updateOrder, status);
 
     if ( !ObjectUtils.isEmpty(updateOrder)) {
@@ -911,17 +932,45 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
 
     if (orderId != null && orderId.trim().length() > 0) {
 
-        // 1️⃣ Try finding by Order ID
-        ProductOrder order = orderService.getOrderByOrderId(orderId.trim());
-
+        // 1️⃣ Try finding by Order ID string (UUID)
+        Order order = orderService.getOrderByOrderId(orderId.trim());
         if (!ObjectUtils.isEmpty(order)) {
             m.addAttribute("orderDtls", order);
             m.addAttribute("srch", true);
             return "admin/orders";
         }
 
-        // 2️⃣ If not found by Order ID, try by Status
-        List<ProductOrder> ordersByStatus = orderService.getOrdersByStatus(orderId.trim());
+        // 2️⃣ Try finding by database ID (Long)
+        try {
+            order = orderService.getOrderById(Long.parseLong(orderId.trim()));
+
+            if (!ObjectUtils.isEmpty(order)) {
+                m.addAttribute("orderDtls", order);
+                m.addAttribute("srch", true);
+                return "admin/orders";
+            }
+        } catch (NumberFormatException e) {
+            // Not a valid database ID number, continue to other searches
+        }
+
+    // 3️⃣ If not found by Order ID, try by Status (with abbreviations)
+        String searchTerm = orderId.trim().toLowerCase();
+        List<Order> ordersByStatus = orderService.getAllOrdersNew().stream()
+            .filter(o -> {
+                String status = o.getStatus().toLowerCase();
+                // Check for exact match or abbreviations
+                return status.contains(searchTerm) ||
+                       (searchTerm.equals("cancel") && status.contains("cancelled")) ||
+                       (searchTerm.equals("in") && status.contains("in progress")) ||
+                       (searchTerm.equals("progress") && status.contains("in progress")) ||
+                       (searchTerm.equals("order") && status.contains("order received")) ||
+                       (searchTerm.equals("received") && status.contains("order received")) ||
+                       (searchTerm.equals("packed") && status.contains("product packed")) ||
+                       (searchTerm.equals("delivery") && status.contains("out for delivery")) ||
+                       (searchTerm.equals("delivered") && status.contains("delivered")) ||
+                       (searchTerm.equals("success") && status.contains("success"));
+            })
+            .toList();
         if (!ordersByStatus.isEmpty()) {
             m.addAttribute("orders", ordersByStatus);
             m.addAttribute("srch", false);
@@ -933,10 +982,30 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
             m.addAttribute("isLast", true);
             return "admin/orders";
         }
-        //if not find by status then try by product id
+
+        // 4️⃣ If not found by status, try by Product Name
+        List<Order> ordersByProductName = orderService.getAllOrdersNew().stream()
+            .filter(o -> o.getOrderItems().stream()
+                .anyMatch(oi -> oi.getProduct().getTitle().toLowerCase().contains(searchTerm)))
+            .toList();
+        if (!ordersByProductName.isEmpty()) {
+            m.addAttribute("orders", ordersByProductName);
+            m.addAttribute("srch", false);
+            m.addAttribute("pageNo", 0);
+            m.addAttribute("pageSize", ordersByProductName.size());
+            m.addAttribute("totalElements", ordersByProductName.size());
+            m.addAttribute("totalPages", 1);
+            m.addAttribute("isFirst", true);
+            m.addAttribute("isLast", true);
+            return "admin/orders";
+        }
+
+        // 5️⃣ If not found by product name, try by Product ID
         try {
             Long productId = Long.parseLong(orderId.trim());
-            List<ProductOrder> ordersByProductId = orderService.getOrdersByProductId(productId);
+            List<Order> ordersByProductId = orderService.getAllOrdersNew().stream()
+                .filter(o -> o.getOrderItems().stream().anyMatch(oi -> oi.getProduct().getId().equals(productId)))
+                .toList();
             if (!ordersByProductId.isEmpty()) {
                 m.addAttribute("orders", ordersByProductId);
                 m.addAttribute("srch", false);
@@ -953,7 +1022,7 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
         }
       
 
-        // 3️⃣ If nothing found
+        // 6️⃣ If nothing found
         session.setAttribute("errorMsg", "No order found for: " + orderId);
         m.addAttribute("orderDtls", null);
         m.addAttribute("srch", true);
@@ -961,11 +1030,7 @@ public String searchOrder(@RequestParam String orderId, Model m, HttpSession ses
     }
 
     // Default: show all orders
-    // List<ProductOrder> allOrders = orderService.getAllOrders();
-    // m.addAttribute("orders", allOrders);
-    // m.addAttribute("srch", false);
-    
-    Page<ProductOrder> page = orderService.getAllOrdersPagination(pageNo,pageSize);
+    Page<Order> page = orderService.getAllOrdersPaginationNew(pageNo,pageSize);
     m.addAttribute("orders", page);
     m.addAttribute("srch", false);
 

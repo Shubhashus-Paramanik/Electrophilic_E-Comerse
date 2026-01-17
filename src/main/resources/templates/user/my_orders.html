@@ -35,17 +35,17 @@
                 <td>[[${o.orderDate}]]</td>
 
                 <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <img th:src="${o.product.imageName}" width="60">
-                    <strong>[[${o.product.title}]]</strong>
+                  <div th:each="item : ${o.orderItems}" class="mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <img th:src="${item.product.imageName}" width="60">
+                      <strong>[[${item.product.title}]]</strong>
+                    </div>
+                    <small>Qty: [[${item.quantity}]] | ₹ [[${item.price}]]</small>
                   </div>
                 </td>
 
                 <td>
-                  Qty: [[${o.quentity}]] <br>
-                  ₹ [[${o.price}]] <br>
-                  Fees: ₹49 <br>
-                  <strong>Total: ₹ [[${o.quentity * o.price + 49}]]</strong>
+                  <strong>Total: ₹ [[${o.totalAmount}]]</strong>
                 </td>
 
                 <td>[[${o.status}]]</td>
@@ -73,15 +73,16 @@
             </div>
 
             <div class="order-body">
-              <img th:src="${o.product.imageName}" alt="">
-
-              <div class="order-info">
-                <p class="title">[[${o.product.title}]]</p>
-                <p>Date: [[${o.orderDate}]]</p>
-                <p>Qty: [[${o.quentity}]]</p>
-                <p>Price: ₹ [[${o.price}]]</p>
-                <p><strong>Total: ₹ [[${o.quentity * o.price + 49}]]</strong></p>
+              <div th:each="item : ${o.orderItems}" class="mb-2">
+                <img th:src="${item.product.imageName}" alt="">
+                <div class="order-info">
+                  <p class="title">[[${item.product.title}]]</p>
+                  <p>Date: [[${o.orderDate}]]</p>
+                  <p>Qty: [[${item.quantity}]]</p>
+                  <p>Price: ₹ [[${item.price * item.quantity}]]</p>
+                </div>
               </div>
+              <p><strong>Total: ₹ [[${o.totalAmount}]]</strong></p>
             </div>
 
             <div class="order-footer">

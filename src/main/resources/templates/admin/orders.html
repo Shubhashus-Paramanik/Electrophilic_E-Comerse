@@ -35,15 +35,63 @@
         </div>
 
         <div class="col-md-12 ps-4 pe-4">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+
+  <a th:href="@{/admin/orders(status='In Progress')}"
+     class="btn btn-outline-primary btn-sm">
+    In Progress
+  </a>
+
+  <a th:href="@{/admin/orders(status='Order Received')}"
+     class="btn btn-outline-info btn-sm">
+    Order Received
+  </a>
+
+  <a th:href="@{/admin/orders(status='Product Packed')}"
+     class="btn btn-outline-warning btn-sm">
+    Product Packed
+  </a>
+
+  <a th:href="@{/admin/orders(status='Out for Delivery')}"
+     class="btn btn-outline-secondary btn-sm">
+    Out for Delivery
+  </a>
+
+  <!-- <a th:href="@{/admin/orders(status='Delivered')}"
+     class="btn btn-outline-success btn-sm">
+    Delivered
+  </a> -->
+<a th:href="@{/admin/orders(status='Delivered')}"
+   class="btn btn-sm"
+   th:classappend="${currentStatus=='Delivered'} ? 'btn-success' : 'btn-outline-success'">
+   Delivered
+</a>
+  <a th:href="@{/admin/orders(status='Cancelled')}"
+     class="btn btn-outline-danger btn-sm">
+    Cancelled
+  </a>
+
+  <a th:href="@{/admin/orders(status='Success')}"
+     class="btn btn-outline-dark btn-sm">
+    Success
+  </a>
+
+  <a th:href="@{/admin/orders}"
+     class="btn btn-outline-secondary btn-sm">
+    All
+  </a>
+
+</div>
+
           <table class="table table-bordered orders-table">
             <thead class="table-primary">
               <tr>
                 <th scope="col">Order Id</th>
-                <th scope="col">Product Id</th>
+                <th scope="col">Order Type</th>
                 <th scope="col">Deliver Details</th>
                 <th scope="col">Date</th>
                 <th scope="col">Product Details</th>
-                <th scope="col">Price</th>
+                <th scope="col">Total Amount</th>
                 <th scope="col">Status</th>
                 <th scope="col">Action</th>
 
@@ -55,7 +103,7 @@
                 <th:block th:if="${orderDtls!=null}">
                   <tr>
                     <th scope="row">[[${orderDtls.orderId}]]</th>
-                    <td>[[${orderDtls.product.id}]]</td>
+                    <td>[[${orderDtls.orderType}]]</td>
                     <td>
                       Name: [[${orderDtls.orderAddress.firstName}]] <br>
                       Email: [[${orderDtls.orderAddress.email}]] <br>
@@ -67,10 +115,12 @@
 
                     </td>
                     <td>[[${orderDtls.orderDate}]]</td>
-                    <td>[[${orderDtls.product.title}]]</td>
-                    <td>Quantity : [[${orderDtls.quentity}]] <br> Price : [[${orderDtls.quentity}]] <br> Total Price :
-                      [[${orderDtls.quentity *
-                      orderDtls.price}]]</td>
+                    <td>
+                      <div th:each="item : ${orderDtls.orderItems}">
+                        [[${item.product.title}]] (Qty: [[${item.quantity}]])<br>
+                      </div>
+                    </td>
+                    <td>[[${orderDtls.totalAmount}]]</td>
                     <td>[[${orderDtls.status}]]</td>
                     <td>
                       <form action="/admin/update-order-status" method="post">
@@ -113,7 +163,7 @@
               <th:block th:unless="${srch}">
                 <tr th:each="o:${orders}">
                   <th scope="row">[[${o.orderId}]]</th>
-                  <td>[[${o.product.id}]]</td>
+                  <td>[[${o.orderType}]]</td>
                   <td>
                     Name: [[${o.orderAddress.firstName}]] <br>
                     Email: [[${o.orderAddress.email}]] <br>
@@ -125,9 +175,12 @@
 
                   </td>
                   <td>[[${o.orderDate}]]</td>
-                  <td>[[${o.product.title}]]</td>
-                  <td>Quantity : [[${o.quentity}]] <br> Price : [[${o.price}]] <br> Total Price : [[${o.quentity *
-                    o.price}]]<br> Fees : 49 <br> Total: [[${o.quentity * o.price}+49 ]] </td>
+                  <td>
+                    <div th:each="item : ${o.orderItems}">
+                      [[${item.product.title}]] (Qty: [[${item.quantity}]])<br>
+                    </div>
+                  </td>
+                  <td>[[${o.totalAmount}]]</td>
                   <td>[[${o.status}]]</td>
                   <td>
                     <form action="/admin/update-order-status" method="post">
@@ -168,7 +221,6 @@
           <!-- this for future purpose ddevelopment
 <td>
   <form action="/admin/update-order-status" method="post">
-
     <div class="mb-2">
       <select name="st" class="form-control">
         <option value="">--select--</option>
@@ -180,23 +232,17 @@
         <option value="6">Cancelled</option>
       </select>
     </div>
-
     <input type="hidden" th:value="${orderDtls.id}" name="id">
-
     <div>
       <th:block th:if="${orderDtls.status=='Cancelled' || orderDtls.status=='Delivered'}">
         <button class="btn btn-primary btn-sm w-100" disabled>Update</button>
       </th:block>
-
       <th:block th:unless="${orderDtls.status=='Cancelled' || orderDtls.status =='Delivered'}">
         <button class="btn btn-primary btn-sm w-100">Update</button>
       </th:block>
     </div>
-
   </form>
 </td>
-          
-
 -->
 
           <!-- MOBILE ORDERS VIEW -->
@@ -212,17 +258,23 @@
         </div>
         <span class="status">[[${orderDtls.status}]]</span>
       </div>
+       <span class="text-warning" style="font-size: 13px;">  <strong>Order Type:</strong> [[${o.orderType}]] </span>
 
       <div class="order-body">
-        <p><strong>Product ID:</strong> [[${orderDtls.product.id}]]</p>
-        <p><strong>Product:</strong> [[${orderDtls.product.title}]]</p>
+        <div th:each="item : ${orderDtls.orderItems}">
+          <p><strong>Product ID:</strong> [[${item.product.id}]]</p>
+          <p><strong>Product:</strong> [[${item.product.title}]]</p>
+
+          <p>
+            <strong>Quantity:</strong> [[${item.quantity}]] <br>
+            <strong>Price:</strong> ₹ [[${item.price}]] <br>
+            <strong>Subtotal:</strong> ₹ [[${item.quantity * item.price}]]
+          </p>
+        </div>
 
         <p>
-          <strong>Quantity:</strong> [[${orderDtls.quentity}]] <br>
-          <strong>Price:</strong> ₹ [[${orderDtls.price}]] <br>
           <strong>Fees:</strong> ₹ 49 <br>
-          <strong>Total:</strong>
-          ₹ [[${orderDtls.quentity * orderDtls.price + 49}]]
+          <strong>Total:</strong> ₹ [[${orderDtls.totalAmount + 49}]]
         </p>
 
         <p class="text-muted mb-1">
@@ -279,15 +331,20 @@
         <span class="status">[[${o.status}]]</span>
       </div>
 
-      <div class="order-body">
-        <p><strong>Product ID:</strong> [[${o.product.id}]]</p>
-        <p><strong>Product:</strong> [[${o.product.title}]]</p>
+      <span class="text-warning" style="font-size: 13px;">  <strong>Order Type:</strong> [[${o.orderType}]] </span>
 
+      <div class="order-body">
+
+        <div th:each="item : ${o.orderItems}">
+          <p><strong>Product:</strong> [[${item.product.title}]]</p>
+          <p>
+            <strong>Quantity:</strong> [[${item.quantity}]] <br>
+            <strong>Price:</strong> ₹ [[${item.price}]] <br>
+          </p>
+        </div>
         <p>
-          <strong>Quantity:</strong> [[${o.quentity}]] <br>
-          <strong>Price:</strong> ₹ [[${o.price}]] <br>
           <strong>Fees:</strong> ₹ 49 <br>
-          <strong>Total:</strong> ₹ [[${o.quentity * o.price + 49}]]
+          <strong>Total:</strong> ₹ [[${o.totalAmount + 49}]]
         </p>
 
         <p class="text-muted mb-1">
@@ -331,7 +388,7 @@
 
 
 
-          <th:block th:if="${!srch}">
+          <th:block th:if="${!srch and totalElements > 0}">
             <div class="row">
               <div class="col-md-6">Total Orders : [[${totalElements}]]</div>
               <div class="col-md-6">
