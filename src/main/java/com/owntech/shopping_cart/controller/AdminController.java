@@ -30,7 +30,7 @@ import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.OrderService;
 import com.owntech.shopping_cart.service.ProductService;
 import com.owntech.shopping_cart.service.UserService;
-import com.owntech.shopping_cart.storage.SupabaseStorageService;
+import com.owntech.shopping_cart.storage.S3StorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 import com.owntech.shopping_cart.util.OrderStatus;
 
@@ -62,20 +62,30 @@ private CategoryService categoryService;
      private CommonUtil commonUtil;
   @Autowired 
       private PasswordEncoder passwordEncoder;
-  @Autowired 
-      private SupabaseStorageService supabaseStorageService;
+    @Autowired 
+            private S3StorageService s3StorageService;
 
-      @Value("${SUPABASE_URL}")
-     private String SUPABASE_URL;
+        @Value("${AWS_S3_BUCKET_NAME}")
+        private String awsS3BucketName;
 
-    @Value("${SUPABASE_BUCKET_BANNER}")
-     private String bannerBucket;
-    @Value("${SUPABASE_BUCKET_CATEGORY}")
-     private String categoryBucket;
-     
-     @Value("${SUPABASE_BUCKET_PRODUCTS}")
-     private String productBucket;
-      
+        @Value("${AWS_REGION}")
+        private String awsRegion;
+
+        @Value("${FOLDER_PRODUCTS}")
+        private String productFolder;
+
+        @Value("${FOLDER_CATEGORY}")
+        private String categoryFolder;
+
+        @Value("${FOLDER_BANNER}")
+        private String bannerFolder;
+
+        @Value("${FOLDER_PROFILE}")
+        private String profileFolder;
+
+        @Value("${FOLDER_LOGIN}")
+        private String loginFolder;
+
         @Value("${DEFAULT_PRODUCT_IMAGE}")
      private String defaultProductIMg;
      @Value("${DEFAULT_USER_IMAGE}")
@@ -91,9 +101,8 @@ private CategoryService categoryService;
     @ModelAttribute
 public void addCommonUrls(Model model) {
 
-    model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + bannerBucket + "/");
-    model.addAttribute("categoryUrl", SUPABASE_URL + "/storage/v1/object/public/" + categoryBucket + "/");
-    model.addAttribute("productUrl", SUPABASE_URL + "/storage/v1/object/public/" + productBucket + "/");
+    String base = "https://" + awsS3BucketName + ".s3." + awsRegion + ".amazonaws.com/";
+ 
 
     model.addAttribute("defaultProductIMg",defaultProductIMg);
     model.addAttribute("defaultUserImg",defaultUserImg);
@@ -147,28 +156,7 @@ public void addCommonUrls(Model model) {
         return "admin/add_product";
     }
 
-    // @PostMapping("/saveCategory")    
-    // public String saveCategory(@ModelAttribute Category category, @RequestParam("file") MultipartFile file,
-    //  HttpSession session) throws IOException{
-    //  String imageName= file!=null ? file.getOriginalFilename():"default.jpg";
-    //   category.setImageName(imageName);      
-    //   Boolean existCategory = categoryService.existCategory(category.getName());      
-    //   if (existCategory) {
-    //     session.setAttribute("errorMsg", "Category Name already exists");
-    //   } else {
-    //     Category savCategory = categoryService.saveCategory(category);
-    //     if (ObjectUtils.isEmpty(savCategory)) {
-    //       session.setAttribute("errorMsg", "Not save ! internal server error");
-    //     } 
-    //     else {          
-    //       File saveFile=new ClassPathResource("static/img").getFile();
-    //      Path path= Paths.get(saveFile.getAbsolutePath()+File.separator+"category"+File.separator+file.getOriginalFilename());
-    //       Files.copy(file.getInputStream(),path,StandardCopyOption.REPLACE_EXISTING); 
-    //       session.setAttribute("succMsg", "Saved Successfully");
-    //     }
-    //   }
-    //   return "redirect:/admin/category";
-    // }
+
     @PostMapping("/saveCategory")
 public String saveCategory(@ModelAttribute Category category, 
                            @RequestParam("file") MultipartFile file,
@@ -195,10 +183,10 @@ public String saveCategory(@ModelAttribute Category category,
         return "redirect:/admin/category";
     }
 
-    //✔ 3. Upload to Supabase (only this part changed)
+    //✔ 3. Upload to S3 (only this part changed)
     if (!file.isEmpty()) {
         try {
-            String uploadedUrl = supabaseStorageService.uploadFile(file, "category");
+            String uploadedUrl = s3StorageService.uploadFile(file, "category");
             savedCategory.setImageName(uploadedUrl); // store real URL
             categoryService.updateCategory(savedCategory);
         } catch (Exception e) {
@@ -213,19 +201,7 @@ public String saveCategory(@ModelAttribute Category category,
 }
 
 
-//  @GetMapping("/deleteCategory/{id}")
-// public String deleteCategory(@PathVariable Long id, HttpSession session){
 
-//   Boolean deleteCategory =categoryService.deleteCategory(id);
-//   if(deleteCategory){
-//     session.setAttribute("succMsg","Category delete success");
-//   }
-//   else{
-//     session.setAttribute("errorMsg","something wrong server");    
-//   }
-
-//   return "redirect:/admin/category";
-// }
 @GetMapping("/deleteCategory/{id}")
 public String deleteCategory(@PathVariable Long id, HttpSession session) {
 
@@ -236,9 +212,9 @@ public String deleteCategory(@PathVariable Long id, HttpSession session) {
     }
 
     try {
-        // Delete from Supabase only if not default image
+        // Delete from S3 only if not default image
         if (cat.getImageName() != null && !cat.getImageName().equals(defaultProductIMg)) {
-            supabaseStorageService.deleteFile(cat.getImageName(), "category");
+            s3StorageService.deleteFile(cat.getImageName(), "category");
         }
 
         categoryService.deleteCategory(id);
@@ -260,33 +236,6 @@ public String loadEditCategory(@PathVariable("id") Long id, Model model) {
     return "admin/edit_category";
 }
 
-// @PostMapping("/updateCategory")
-// public String updateCategory(@ModelAttribute Category category,
-// @RequestParam("file") MultipartFile file, HttpSession session) throws IOException{
-//   Category oldCategory=categoryService.getCategoryById(category.getId());
-//   String imageName=file.isEmpty()?oldCategory.getImageName(): file.getOriginalFilename();
-//   if(!ObjectUtils.isEmpty(category)){
-//     oldCategory.setName(category.getName());
-//     oldCategory.setIsActive(category.getIsActive());
-//     oldCategory.setImageName(imageName);
-//   }
-//   Category updateCategory=categoryService.saveCategory(oldCategory);
-//   if(!ObjectUtils.isEmpty(updateCategory)){
-//     if(!file.isEmpty()){
-//       File saveFile=new ClassPathResource("static/img").getFile();
-//          Path path= Paths.get(saveFile.getAbsolutePath()+File.separator+"category"+File.separator+file.getOriginalFilename());
-//           System.out.println(path);
-//           Files.copy(file.getInputStream(),path,StandardCopyOption.REPLACE_EXISTING); 
-//     }
-//     session.setAttribute("succMsg","Category update success");
-//   }
-//   else{
-//     session.setAttribute("errorMsg","something wrong on server");
-//   }
-//   return "redirect:/admin/loadEditCategory/"+category.getId();
-// }
-
-
 @PostMapping("/updateCategory")
 public String updateCategory(@ModelAttribute Category category,
                              @RequestParam("file") MultipartFile file,
@@ -304,16 +253,16 @@ public String updateCategory(@ModelAttribute Category category,
         oldCat.setName(category.getName());
         oldCat.setIsActive(category.getIsActive());
 
-        // 3️⃣ If new image selected → upload to Supabase
+        // 3️⃣ If new image selected → upload to S3
         if (!file.isEmpty()) {
 
             // 🗑 Delete old image from bucket (if not default)
             if (oldCat.getImageName() != null && !oldCat.getImageName().equals(defaultProductIMg)) {
-                supabaseStorageService.deleteFile(oldCat.getImageName(), "category");
+                    s3StorageService.deleteFile(oldCat.getImageName(), "category");
             }
 
-            // 📤 Upload new file to Supabase
-            String uploadedUrl = supabaseStorageService.uploadFile(file, "category");
+            // 📤 Upload new file to S3
+            String uploadedUrl = s3StorageService.uploadFile(file, "category");
             oldCat.setImageName(uploadedUrl); // save full URL
         }
 
@@ -348,24 +297,7 @@ public String updateCategory(@ModelAttribute Category category,
      String[] validTypes = {"image/jpeg", "image/png", "image/jpg"};
      long maxSize = 2 * 1024 * 1024; // 2MB
      
-    //  MultipartFile[] files = {file, file2, file3, file4};
-    //  for (int i = 0; i < files.length; i++) {
-    //    if (files[i] != null && !files[i].isEmpty()) {
-    //      String contentType = files[i].getContentType();
-    //      boolean isValidType = false;
-    //      for (String vt : validTypes) {
-    //        if (contentType != null && contentType.equals(vt)) { isValidType = true; break; }
-    //      }
-    //      if (!isValidType) {
-    //        session.setAttribute("errorMsg", "Invalid file type in image " + (i+1) + ". Only JPEG and PNG allowed.");
-    //        return "redirect:/admin/loadAddProduct";
-    //      }
-    //      if (files[i].getSize() > maxSize) {
-    //        session.setAttribute("errorMsg", "File size exceeds 2MB limit for image " + (i+1) + ".");
-    //        return "redirect:/admin/loadAddProduct";
-    //      }
-    //    }
-    //  }
+    
 
      MultipartFile[] files = {file, file2, file3, file4};
     for (int i = 0; i < files.length; i++) {
@@ -382,26 +314,21 @@ public String updateCategory(@ModelAttribute Category category,
         }
     }
 
-    //  product.setImageName(file.getOriginalFilename());
-    //  if (file2 != null && !file2.isEmpty()) product.setImage2(file2.getOriginalFilename());
-    //  if (file3 != null && !file3.isEmpty()) product.setImage3(file3.getOriginalFilename());
-    //  if (file4 != null && !file4.isEmpty()) product.setImage4(file4.getOriginalFilename());
-
-     // 3️⃣ Upload to Supabase
+    // 3️⃣ Upload to S3
     try {
         // Upload main
-        String img1Url = supabaseStorageService.uploadFile(file, productBucket);
+        String img1Url = s3StorageService.uploadFile(file, productFolder);
         product.setImageName(img1Url);
 
         // Upload optional images
         if (file2 != null && !file2.isEmpty())
-            product.setImage2(supabaseStorageService.uploadFile(file2, productBucket));
+            product.setImage2(s3StorageService.uploadFile(file2, productFolder));
 
         if (file3 != null && !file3.isEmpty())
-            product.setImage3(supabaseStorageService.uploadFile(file3, productBucket));
+            product.setImage3(s3StorageService.uploadFile(file3, productFolder));
 
         if (file4 != null && !file4.isEmpty())
-            product.setImage4(supabaseStorageService.uploadFile(file4, productBucket));
+            product.setImage4(s3StorageService.uploadFile(file4, productFolder));
 
     } catch (Exception e) {
         session.setAttribute("errorMsg", "Image upload failed: " + e.getMessage());
@@ -415,27 +342,7 @@ public String updateCategory(@ModelAttribute Category category,
      product.setWarranty(product.getWarranty());
 
 
-    //  Product saveProduct = productService.saveProduct(product);
-    //  if (!ObjectUtils.isEmpty(saveProduct)){
-    //    File saveFileDir = new ClassPathResource("static/img").getFile();
-    //    File productsDir = new File(saveFileDir, "products");
-    //    if (!productsDir.exists()) productsDir.mkdirs();
-    //    // Save main image
-    //    Path path = Paths.get(productsDir.getAbsolutePath()+File.separator+file.getOriginalFilename());
-    //    Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);   
-    //    // Save secondary images
-    //    MultipartFile[] secondaryFiles = {file2, file3, file4};
-    //    for (MultipartFile secondaryFile : secondaryFiles) {
-    //      if (secondaryFile != null && !secondaryFile.isEmpty()) {
-    //        Path secondaryPath = Paths.get(productsDir.getAbsolutePath()+File.separator+secondaryFile.getOriginalFilename());
-    //        Files.copy(secondaryFile.getInputStream(), secondaryPath, StandardCopyOption.REPLACE_EXISTING);
-    //      }
-    //    } 
-    //    session.setAttribute("succMsg","Add product successfully");
-    //  } else {
-    //    session.setAttribute("errorMsg", "something wrong on server");
-    //  }
-      // 5️⃣ Save Product DB
+   
    
       Product saved = productService.saveProduct(product);
 
@@ -535,30 +442,6 @@ public String searchProduct(@RequestParam String productId, Model m, HttpSession
 }
    
 
-  //    @GetMapping("/deleteProduct/{id}")
-  //   public String  loadViewProduct(@PathVariable Long id,HttpSession session){
-  //    // Get product before deletion to access image name
-  //    Product product = productService.getProductById(id); 
-  //    Boolean deleteProduct = productService.deleteProduct(id);
-  //    if(deleteProduct){
-  //     // Delete associated image file
-  //     if (product != null && product.getImageName() != null && !product.getImageName().isEmpty()){
-  //       try{
-  //         File productsDir = new File(new ClassPathResource("static/img").getFile(), "products");
-  //         File imgFile = new File(productsDir, product.getImageName());
-  //         if (imgFile.exists()) imgFile.delete();
-  //       }catch(Exception e){
-  //         System.out.println("Error deleting product image: " + e.getMessage());
-  //       }
-  //     }
-  //     session.setAttribute("succMsg","Product delete successfully");
-  // }
-  // else{
-  //   session.setAttribute("errorMsg","something wrong on server");    
-  // }
-  //     return "redirect:/admin/products";
-  //   }
-
 @GetMapping("/deleteProduct/{id}")
 public String deleteProduct(@PathVariable Long id, HttpSession session) {
 
@@ -576,21 +459,21 @@ public String deleteProduct(@PathVariable Long id, HttpSession session) {
     if (deleted) {
         try {
             // ---------------------------
-            // ☁️ Delete Images from Supabase
+            // ☁️ Delete Images from S3
             // ---------------------------
             // String bucket = "product-img";
 
             if (product.getImageName() != null && !product.getImageName().isEmpty())
-                supabaseStorageService.deleteFile(product.getImageName(), productBucket);
+                s3StorageService.deleteFile(product.getImageName(), productFolder);
 
             if (product.getImage2() != null && !product.getImage2().isEmpty())
-                supabaseStorageService.deleteFile(product.getImage2(), productBucket);
+                s3StorageService.deleteFile(product.getImage2(), productFolder);
 
             if (product.getImage3() != null && !product.getImage3().isEmpty())
-                supabaseStorageService.deleteFile(product.getImage3(), productBucket);
+                s3StorageService.deleteFile(product.getImage3(), productFolder);
 
             if (product.getImage4() != null && !product.getImage4().isEmpty())
-                supabaseStorageService.deleteFile(product.getImage4(), productBucket);
+                s3StorageService.deleteFile(product.getImage4(), productFolder);
 
             // ---------------------------
             session.setAttribute("succMsg", "Product deleted successfully!");
@@ -611,122 +494,6 @@ public String deleteProduct(@PathVariable Long id, HttpSession session) {
       return "admin/edit_product";
     }
 
-    // @PostMapping("/updateProduct")
-    // public String  updateProduct(@ModelAttribute Product product,
-    // @RequestParam("file") MultipartFile file,
-    // @RequestParam(value="file2", required=false) MultipartFile file2,
-    // @RequestParam(value="file3", required=false) MultipartFile file3,
-    // @RequestParam(value="file4", required=false) MultipartFile file4,
-    // HttpSession session,Model m) throws IOException{
-  //  Product oldProduct= productService.getProductById(product.getId());
-  //  String existingMain = oldProduct.getImageName();
-  //  String existing2 = oldProduct.getImage2();
-  //  String existing3 = oldProduct.getImage3();
-  //  String existing4 = oldProduct.getImage4();
-  // Double discount=product.getPrice()*(product.getDiscount()/100.0);
-  // Double discountPrice=product.getPrice()-discount;
-  // if(!ObjectUtils.isEmpty(product)){
-  //   oldProduct.setTitle(product.getTitle());
-  //   oldProduct.setDescription(product.getDescription());
-  //   oldProduct.setSpecification(product.getSpecification());
-  //   oldProduct.setWarranty(product.getWarranty());
-  //   oldProduct.setPrice(product.getPrice());
-  //   oldProduct.setCategory(product.getCategory());
-  //   oldProduct.setStock(product.getStock());
-  //   oldProduct.setIsActive(product.getIsActive());
-  //   oldProduct.setDiscount(product.getDiscount());
-  //   oldProduct.setDiscountPrice(discountPrice);
-  // }
-  // if(product.getDiscount()<0 || product.getDiscount()>100){
-  //   session.setAttribute("errorMsg","invalid Discount");
-  //   return "redirect:/admin/editProduct/"+product.getId();
-  // }
-  // // Validate all uploaded files
-  // String[] validTypes = {"image/jpeg", "image/png", "image/jpg"};
-  // long maxSize = 2 * 1024 * 1024; // 2MB 
-  // MultipartFile[] files = {file, file2, file3, file4};
-  // String[] existingFiles = {existingMain, existing2, existing3, existing4};
-  // for (int i = 0; i < files.length; i++) {
-  //   if (files[i] != null && !files[i].isEmpty()) {
-  //     String contentType = files[i].getContentType();
-  //     boolean isValidType = false;
-  //     for (String vt : validTypes) {
-  //       if (contentType != null && contentType.equals(vt)) { isValidType = true; break; }
-  //     }
-  //     if (!isValidType) {
-  //       session.setAttribute("errorMsg", "Invalid file type in image " + (i+1) + ". Only JPEG and PNG allowed.");
-  //       return "redirect:/admin/editProduct/" + product.getId();
-  //     }
-  //     if (files[i].getSize() > maxSize) {
-  //       session.setAttribute("errorMsg", "File size exceeds 2MB limit for image " + (i+1) + ".");
-  //       return "redirect:/admin/editProduct/" + product.getId();
-  //     }
-  //   }
-  // }
-  // Handle main image update
-  // if (file != null && !file.isEmpty()) {
-  //   // Delete old main image if it exists
-  //   if (existingMain != null && !existingMain.isEmpty()){
-  //     try{
-  //       File oldImgFile = new File(new ClassPathResource("static/img").getFile(), "products" + File.separator + existingMain);
-  //       if (oldImgFile.exists()) oldImgFile.delete();
-  //     }catch(Exception e){ System.out.println("Could not delete old main image file: " + existingMain); }
-  //   }
-  //   oldProduct.setImageName(file.getOriginalFilename());
-  // }
-  // Handle secondary images
-  // if (file2 != null && !file2.isEmpty()) {
-  //   if (existing2 != null && !existing2.isEmpty()){
-  //     try{
-  //       File oldImgFile = new File(new ClassPathResource("static/img").getFile(), "products" + File.separator + existing2);
-  //       if (oldImgFile.exists()) oldImgFile.delete();
-  //     }catch(Exception e){ System.out.println("Could not delete old image 2: " + existing2); }
-  //   }
-  //   oldProduct.setImage2(file2.getOriginalFilename());
-  // }
-  // if (file3 != null && !file3.isEmpty()) {
-  //   if (existing3 != null && !existing3.isEmpty()){
-  //     try{
-  //       File oldImgFile = new File(new ClassPathResource("static/img").getFile(), "products" + File.separator + existing3);
-  //       if (oldImgFile.exists()) oldImgFile.delete();
-  //     }catch(Exception e){ System.out.println("Could not delete old image 3: " + existing3); }
-  //   }
-  //   oldProduct.setImage3(file3.getOriginalFilename());
-  // }
-  // if (file4 != null && !file4.isEmpty()) {
-  //   if (existing4 != null && !existing4.isEmpty()){
-  //     try{
-  //       File oldImgFile = new File(new ClassPathResource("static/img").getFile(), "products" + File.separator + existing4);
-  //       if (oldImgFile.exists()) oldImgFile.delete();
-  //     }catch(Exception e){ System.out.println("Could not delete old image 4: " + existing4); }
-  //   }
-  //   oldProduct.setImage4(file4.getOriginalFilename());
-  // }
-  // Product updateProduct=productService.saveProduct(oldProduct);
-  // if(!ObjectUtils.isEmpty(updateProduct)){
-  //   File savFile=new ClassPathResource("static/img").getFile();
-  //   File productsDir = new File(savFile, "products");
-  //   if (!productsDir.exists()) productsDir.mkdirs();  
-    // Save main image if new one uploaded
-    // if (file != null && !file.isEmpty()){
-    //   Path path=Paths.get(productsDir.getAbsolutePath()+File.separator+file.getOriginalFilename());
-    //   Files.copy(file.getInputStream(),path,StandardCopyOption.REPLACE_EXISTING);
-    // }  
-    // Save secondary images if new ones uploaded
-  //   MultipartFile[] secondaryFiles = {file2, file3, file4};
-  //   for (MultipartFile secondaryFile : secondaryFiles) {
-  //     if (secondaryFile != null && !secondaryFile.isEmpty()) {
-  //       Path secondaryPath = Paths.get(productsDir.getAbsolutePath()+File.separator+secondaryFile.getOriginalFilename());
-  //       Files.copy(secondaryFile.getInputStream(),secondaryPath,StandardCopyOption.REPLACE_EXISTING);
-  //     }
-  //   }  
-  //   session.setAttribute("succMsg","Product update success");
-  // }
-  // else{
-  //   session.setAttribute("errorMsg","something wrong on server");
-  // }
-  //     return "redirect:/admin/editProduct/"+product.getId();
-  //   }
 
 @PostMapping("/updateProduct")
 public String updateProduct(@ModelAttribute Product product,
@@ -782,32 +549,32 @@ public String updateProduct(@ModelAttribute Product product,
     }
 
     // ------------------------------
-    // ☁️ Upload / Replace Images in Supabase
+    // ☁️ Upload / Replace Images in S3
     // ------------------------------
     try {
         // MAIN IMAGE
         if (file != null && !file.isEmpty()) {
             if (oldProduct.getImageName() != null)
-                supabaseStorageService.deleteFile(oldProduct.getImageName(), "product-img");
+                s3StorageService.deleteFile(oldProduct.getImageName(), productFolder);
 
-            String newUrl = supabaseStorageService.uploadFile(file, "product-img");
+            String newUrl = s3StorageService.uploadFile(file, productFolder);
             oldProduct.setImageName(newUrl);
         }
 
         // SECONDARY IMAGES
         if (file2 != null && !file2.isEmpty()) {
-            supabaseStorageService.deleteFile(oldProduct.getImage2(), "product-img");
-            oldProduct.setImage2(supabaseStorageService.uploadFile(file2, "product-img"));
+            s3StorageService.deleteFile(oldProduct.getImage2(), productFolder);
+            oldProduct.setImage2(s3StorageService.uploadFile(file2, productFolder));
         }
 
         if (file3 != null && !file3.isEmpty()) {
-            supabaseStorageService.deleteFile(oldProduct.getImage3(), "product-img");
-            oldProduct.setImage3(supabaseStorageService.uploadFile(file3, "product-img"));
+            s3StorageService.deleteFile(oldProduct.getImage3(), productFolder);
+            oldProduct.setImage3(s3StorageService.uploadFile(file3, productFolder));
         }
 
         if (file4 != null && !file4.isEmpty()) {
-            supabaseStorageService.deleteFile(oldProduct.getImage4(), "product-img");
-            oldProduct.setImage4(supabaseStorageService.uploadFile(file4, "product-img"));
+            s3StorageService.deleteFile(oldProduct.getImage4(), productFolder);
+            oldProduct.setImage4(s3StorageService.uploadFile(file4, productFolder));
         }
 
     } catch (Exception e) {
@@ -852,21 +619,7 @@ if(f){
         return "redirect:/admin/users?type="+type;
     }
 
-// THIS IS ORDER MANAGEMENT CONTROLLER METHOD
-    //  @GetMapping("/orders")
-    // public String getAllOrders(Model m,@RequestParam(name ="pageNo",defaultValue = "0") Integer pageNo,
-    //       @RequestParam(name="pageSize",defaultValue = "10")Integer pageSize){
-    //     Page<Order> page = orderService.getAllOrdersPaginationNew(pageNo, pageSize);
-    //   m.addAttribute("orders", page.getContent());
-    //   m.addAttribute("srch", false);
-    //     m.addAttribute("pageNo", page.getNumber());
-    //     m.addAttribute("pageSize", pageSize);
-    //     m.addAttribute("totalElements", page.getTotalElements());
-    //     m.addAttribute("totalPages", page.getTotalPages());
-    //     m.addAttribute("isFirst", page.isFirst());
-    //     m.addAttribute("isLast", page.isLast());
-    //   return "admin/orders";
-    // }
+
     @GetMapping("/orders")
 public String getAllOrders(
         Model m,
@@ -1068,9 +821,9 @@ public String loadAdminAdd(){
     String imageUrl = defaultUserImg;
       
 
-        // Upload to supabase if file present
+        // Upload to S3 if file present
     if (!file.isEmpty()) {
-        imageUrl = supabaseStorageService.uploadFile(file, "profile-img"); // ✔ uploads to bucket
+        imageUrl = s3StorageService.uploadFile(file, profileFolder); // ✔ uploads to bucket
     }
 
     user.setProfileImage(imageUrl);

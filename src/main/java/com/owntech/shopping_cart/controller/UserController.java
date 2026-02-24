@@ -28,7 +28,7 @@ import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.OrderService;
 import com.owntech.shopping_cart.service.ProductService;
 import com.owntech.shopping_cart.service.UserService;
-import com.owntech.shopping_cart.storage.SupabaseStorageService;
+import com.owntech.shopping_cart.storage.S3StorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 import com.owntech.shopping_cart.util.OrderStatus;
 
@@ -56,20 +56,29 @@ public class UserController {
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired 
-      private SupabaseStorageService supabaseStorageService;
-  @Value("${SUPABASE_URL}")
-     private String SUPABASE_URL;
+      private S3StorageService s3StorageService;
 
-    @Value("${SUPABASE_BUCKET_BANNER}")
-     private String bannerBucket;
-    @Value("${SUPABASE_BUCKET_CATEGORY}")
-     private String categoryBucket;
-     
-     @Value("${SUPABASE_BUCKET_PRODUCTS}")
-     private String productBucket;
+    @Value("${AWS_S3_BUCKET_NAME}")
+    private String awsS3BucketName;
 
-      @Value("${SUPABASE_BUCKET_PROFILE}")
-     private String profileBucket;
+    @Value("${AWS_REGION}")
+    private String awsRegion;
+
+  @Value("${FOLDER_PRODUCTS}")
+        private String productFolder;
+
+        @Value("${FOLDER_CATEGORY}")
+        private String categoryFolder;
+
+        @Value("${FOLDER_BANNER}")
+        private String bannerFolder;
+
+        @Value("${FOLDER_PROFILE}")
+        private String profileFolder;
+
+        @Value("${FOLDER_LOGIN}")
+        private String loginFolder;
+
 
     @Value("${DEFAULT_PRODUCT_IMAGE}")
      private String defaultProductIMg;
@@ -86,13 +95,8 @@ public class UserController {
     // send base url to view
     @ModelAttribute
 public void addCommonUrls(Model model) {
-
-    model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + bannerBucket + "/");
-    model.addAttribute("categoryUrl", SUPABASE_URL + "/storage/v1/object/public/" + categoryBucket + "/");
-    model.addAttribute("productUrl", SUPABASE_URL + "/storage/v1/object/public/" + productBucket + "/");
-    model.addAttribute("profileUrl", SUPABASE_URL + "/storage/v1/object/public/" + profileBucket + "/");
     
-       model.addAttribute("defaultProductIMg",defaultProductIMg);
+    model.addAttribute("defaultProductIMg",defaultProductIMg);
     model.addAttribute("defaultUserImg",defaultUserImg);
     model.addAttribute("LoginIcon",LoginIcon);
     model.addAttribute("BrandImg",BrandImg);

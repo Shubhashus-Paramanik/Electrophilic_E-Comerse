@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.owntech.shopping_cart.model.Banner;
 import com.owntech.shopping_cart.service.BannerService;
-import com.owntech.shopping_cart.storage.SupabaseStorageService;
+import com.owntech.shopping_cart.storage.S3StorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 
 import jakarta.servlet.http.HttpSession;
@@ -30,19 +30,23 @@ public class BannerController {
     private CommonUtil commonUtil;
 
     @Autowired
-    private SupabaseStorageService supabaseStorageService;
+    private S3StorageService s3StorageService;
 
-    @Value("${SUPABASE_URL}")
-    private String SUPABASE_URL;
+    @Value("${AWS_S3_BUCKET_NAME}")
+    private String awsS3BucketName;
 
-    @Value("${SUPABASE_BUCKET_BANNER}")
-    private String BANNER_BUCKET;
+    @Value("${AWS_REGION}")
+    private String awsRegion;
+
+   @Value("${FOLDER_BANNER}")
+        private String bannerFolder;
 
      // 🔹 Common URL for image preview
-    @ModelAttribute
-    public void addBucketBaseUrl(Model model) {
-        model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + BANNER_BUCKET + "/");
-    }
+    // @ModelAttribute
+    // public void addBucketBaseUrl(Model model) {
+    //     String base = "https://" + awsS3BucketName + ".s3." + awsRegion + ".amazonaws.com/";
+    //     model.addAttribute("bannerUrl", base + bannerFolder + "/");
+    // }
 
     @GetMapping("")
     public String index(Model m) {
@@ -52,39 +56,6 @@ public class BannerController {
         return "admin/banner";
     }
 
-
-
-
-    // @PostMapping("/add")
-    // public String addBanner(@ModelAttribute Banner banner, @RequestParam("file") MultipartFile file,
-    //         HttpSession session) throws IOException {
-
-    //     String imageName = file.getOriginalFilename();
-
-    //     if (!ObjectUtils.isEmpty(file)) {
-    //         banner.setImageName(imageName);
-    //         Banner saveBanner = bannerService.saveBanner(banner);
-
-    //         if (!ObjectUtils.isEmpty(saveBanner)) {
-    //             // Use existing static/img as parent (it should exist). Create 'banner' subfolder there.
-    //             File staticImgDir = new ClassPathResource("static/img").getFile();
-    //             File saveFile = new File(staticImgDir, "banner");
-    //             // Create directory if it doesn't exist
-    //             if (!saveFile.exists()) {
-    //                 saveFile.mkdirs();
-    //             }
-    //             Path path = Paths.get(saveFile.getAbsolutePath(), imageName);
-    //             Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-
-    //             session.setAttribute("succMsg", "Banner Added Successfully");
-    //         } else {
-    //             session.setAttribute("errorMsg", "Banner Add Failed");
-    //         }
-    //     } else {
-    //         session.setAttribute("errorMsg", "Please select an image file");
-    //     }
-    //     return "redirect:/admin/banner";
-    // }
     
     @PostMapping("/add")
     public String addBanner(@ModelAttribute Banner banner, @RequestParam("file") MultipartFile file,
@@ -96,7 +67,7 @@ public class BannerController {
         }
 
         try {
-            String imageUrl = supabaseStorageService.uploadFile(file, BANNER_BUCKET);
+            String imageUrl = s3StorageService.uploadFile(file, bannerFolder);
             banner.setImageName(imageUrl);
             bannerService.saveBanner(banner);
 
@@ -117,38 +88,7 @@ public class BannerController {
         return "admin/banner";
     }
 
-    // @PostMapping("/update")
-    // public String updateBanner(@ModelAttribute Banner banner, @RequestParam("file") MultipartFile file,
-    //         HttpSession session) throws IOException {
-    //     Banner existingBanner = bannerService.getBannerById(banner.getId());
 
-    //     if (!file.isEmpty()) {
-    //         String imageName = file.getOriginalFilename();
-    //         banner.setImageName(imageName);
-
-    //         // Use existing static/img as parent and create 'banner' subfolder there.
-    //         File staticImgDir = new ClassPathResource("static/img").getFile();
-    //         File saveFile = new File(staticImgDir, "banner");
-    //         // Create directory if it doesn't exist
-    //         if (!saveFile.exists()) {
-    //             saveFile.mkdirs();
-    //         }
-    //         Path path = Paths.get(saveFile.getAbsolutePath(), imageName);
-    //         Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-    //     } else {
-    //         banner.setImageName(existingBanner.getImageName());
-    //     }
-
-    //     Banner updatedBanner = bannerService.updateBanner(banner);
-    //     if (!ObjectUtils.isEmpty(updatedBanner)) {
-    //         session.setAttribute("succMsg", "Banner Updated Successfully");
-    //     } else {
-    //         session.setAttribute("errorMsg", "Banner Update Failed");
-    //     }
-    //     return "redirect:/admin/banner";
-    // }
-
-    // 🔹 UPDATE
     @PostMapping("/update")
     public String updateBanner(@ModelAttribute Banner banner, @RequestParam("file") MultipartFile file,
                                HttpSession session) {
@@ -157,7 +97,7 @@ public class BannerController {
 
         try {
             if (!file.isEmpty()) {
-                String newImageUrl = supabaseStorageService.uploadFile(file, BANNER_BUCKET);
+                String newImageUrl = s3StorageService.uploadFile(file, bannerFolder);
                 banner.setImageName(newImageUrl);
             } else {
                 banner.setImageName(old.getImageName());
@@ -174,16 +114,6 @@ public class BannerController {
     }
 
 
-    // @GetMapping("/delete/{id}")
-    // public String deleteBanner(@PathVariable Long id, HttpSession session) {
-    //     Boolean isDelete = bannerService.deleteBanner(id);
-    //     if (isDelete) {
-    //         session.setAttribute("succMsg", "Banner Deleted Successfully");
-    //     } else {
-    //         session.setAttribute("errorMsg", "Banner Delete Failed");
-    //     }
-    //     return "redirect:/admin/banner";
-    // }
 
     @GetMapping("/delete/{id}")
     public String deleteBanner(@PathVariable Long id, HttpSession session) {

@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.owntech.shopping_cart.model.UserDtls;
 import com.owntech.shopping_cart.repository.UserRepository;
 import com.owntech.shopping_cart.service.UserService;
-import com.owntech.shopping_cart.storage.SupabaseStorageService;
+import com.owntech.shopping_cart.storage.S3StorageService;
 import com.owntech.shopping_cart.util.AppConstant;
 
 
@@ -27,20 +27,24 @@ public class UserServiceImpl implements UserService {
     private UserRepository userRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
-     @Autowired 
-      private SupabaseStorageService supabaseStorageService;
-     @Value("${SUPABASE_URL}")
-     private String SUPABASE_URL;
+    @Autowired 
+     private S3StorageService s3StorageService;
 
-    @Value("${SUPABASE_BUCKET_BANNER}")
+    @Value("${AWS_S3_BUCKET_NAME}")
+    private String awsS3BucketName;
+
+    @Value("${AWS_REGION}")
+    private String awsRegion;
+
+    @Value("${FOLDER_BANNER:banner}")
      private String bannerBucket;
-    @Value("${SUPABASE_BUCKET_CATEGORY}")
+    @Value("${FOLDER_CATEGORY:category}")
      private String categoryBucket;
      
-     @Value("${SUPABASE_BUCKET_PRODUCTS}")
+     @Value("${FOLDER_PRODUCTS:products}")
      private String productBucket;
 
-      @Value("${SUPABASE_BUCKET_PROFILE}")
+      @Value("${FOLDER_PROFILE:profile-img}")
      private String profileBucket;
 
      
@@ -59,10 +63,11 @@ public class UserServiceImpl implements UserService {
     @ModelAttribute
 public void addCommonUrls(Model model) {
 
-    model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + bannerBucket + "/");
-    model.addAttribute("categoryUrl", SUPABASE_URL + "/storage/v1/object/public/" + categoryBucket + "/");
-    model.addAttribute("productUrl", SUPABASE_URL + "/storage/v1/object/public/" + productBucket + "/");
-    model.addAttribute("profileUrl", SUPABASE_URL + "/storage/v1/object/public/" + profileBucket + "/");
+    String base = "https://" + awsS3BucketName + ".s3." + awsRegion + ".amazonaws.com/";
+    model.addAttribute("bannerUrl", base + bannerBucket + "/");
+    model.addAttribute("categoryUrl", base + categoryBucket + "/");
+    model.addAttribute("productUrl", base + productBucket + "/");
+    model.addAttribute("profileUrl", base + profileBucket + "/");
 }
 
     @Override
@@ -189,18 +194,18 @@ public void addCommonUrls(Model model) {
     dbUser.setState(user.getState());
     dbUser.setPincode(user.getPincode());
 
-    // 🟢 Upload to Supabase inside service
+    // 🟢 Upload to S3 inside service
     if (img != null && !img.isEmpty()) {
         try {
         //  delete the old profile image from the storage
-            if (dbUser.getProfileImage() != null && img != null && !img.isEmpty()) {
-          supabaseStorageService.deleteFile(dbUser.getProfileImage(), "profile-img");
-             }
+                        if (dbUser.getProfileImage() != null && img != null && !img.isEmpty()) {
+                    s3StorageService.deleteFile(dbUser.getProfileImage(), "profile-img");
+                         }
              
-            String imageUrl = supabaseStorageService.uploadFile(img,profileBucket);
+                        String imageUrl = s3StorageService.uploadFile(img,profileBucket);
             dbUser.setProfileImage(imageUrl); // store final URL in DB
         } catch (Exception e) {
-            throw new RuntimeException("Supabase upload failed: " + e.getMessage());
+            throw new RuntimeException("S3 upload failed: " + e.getMessage());
         }
     }
 

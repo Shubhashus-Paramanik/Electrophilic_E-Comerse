@@ -1,12 +1,6 @@
 package com.owntech.shopping_cart.controller;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+
 import java.security.Principal;
 import java.util.List;
 import java.util.Random;
@@ -14,12 +8,10 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +19,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 
 import com.owntech.shopping_cart.model.Banner;
@@ -39,11 +30,10 @@ import com.owntech.shopping_cart.service.CartService;
 import com.owntech.shopping_cart.service.CategoryService;
 import com.owntech.shopping_cart.service.ProductService;
 import com.owntech.shopping_cart.service.UserService;
-import com.owntech.shopping_cart.storage.SupabaseStorageService;
+import com.owntech.shopping_cart.storage.S3StorageService;
 import com.owntech.shopping_cart.util.CommonUtil;
 
 import io.micrometer.common.util.StringUtils;
-import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
@@ -67,23 +57,30 @@ public class HomeController {
     @Autowired
     private CartService cartService;
     @Autowired 
-    private SupabaseStorageService supabaseStorageService;
+    private S3StorageService s3StorageService;
     @Autowired
     private com.owntech.shopping_cart.repository.UserRepository userRepository;
       
-    @Value("${SUPABASE_URL}")
-    private String SUPABASE_URL;
+    @Value("${AWS_S3_BUCKET_NAME}")
+    private String awsS3BucketName;
 
-    @Value("${SUPABASE_BUCKET_BANNER}")
-    private String bannerBucket;
-    @Value("${SUPABASE_BUCKET_CATEGORY}")
-    private String categoryBucket;
-     
-    @Value("${SUPABASE_BUCKET_PRODUCTS}")
-    private String productBucket;
+    @Value("${AWS_REGION}")
+    private String awsRegion;
 
-    @Value("${SUPABASE_BUCKET_PROFILE}")
-    private String profileBucket;
+  @Value("${FOLDER_PRODUCTS}")
+        private String productFolder;
+
+        @Value("${FOLDER_CATEGORY}")
+        private String categoryFolder;
+
+        @Value("${FOLDER_BANNER}")
+        private String bannerFolder;
+
+        @Value("${FOLDER_PROFILE}")
+        private String profileFolder;
+
+        @Value("${FOLDER_LOGIN}")
+        private String loginFolder;
 
     @Value("${DEFAULT_PRODUCT_IMAGE}")
      private String defaultProductIMg;
@@ -105,11 +102,6 @@ private String appBaseUrl;
     // send base url to view
     @ModelAttribute
     public void addCommonUrls(Model model) {
-
-    model.addAttribute("bannerUrl", SUPABASE_URL + "/storage/v1/object/public/" + bannerBucket + "/");
-    model.addAttribute("categoryUrl", SUPABASE_URL + "/storage/v1/object/public/" + categoryBucket + "/");
-    model.addAttribute("productUrl", SUPABASE_URL + "/storage/v1/object/public/" + productBucket + "/");
-    model.addAttribute("profileUrl", SUPABASE_URL + "/storage/v1/object/public/" + profileBucket + "/");
     
     model.addAttribute("defaultProductIMg",defaultProductIMg);
     model.addAttribute("defaultUserImg",defaultUserImg);
@@ -238,33 +230,6 @@ private String appBaseUrl;
         return "view_product";
     }
 
-//     @PostMapping("/saveUser")
-//     public String saveUser(@ModelAttribute UserDtls user, @RequestParam("file") MultipartFile file, Model m,
-//             HttpSession session) throws IOException {
-//                  // 🔹 Check if user already exists by email
-//   UserDtls existingUser = userService.getUserByEmail(user.getEmail());
-//     if (existingUser != null) {
-//         session.setAttribute("errorMsg", "Email already registered! Please login or use another email.");
-//         return "redirect:/register";
-//     }
-//         String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
-//         user.setProfileImage(imageName);
-//         UserDtls savedUser = userService.saveUser(user);
-//         if (!ObjectUtils.isEmpty(savedUser)) {
-//             if (!file.isEmpty()) {
-//                 File saveFile = new ClassPathResource("static/img").getFile();
-//                 Path path = Paths.get(saveFile.getAbsolutePath() + File.separator + "profile_img" + File.separator
-//                         + file.getOriginalFilename());
-//                 System.out.println(path);
-//                 Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-//             }
-//             session.setAttribute("succMsg", "Registration Successful!!");
-//         } else {
-//             session.setAttribute("errorMsg", "Something went wrong!!");
-//         }
-//         return "redirect:/register";
-//     }
-
 @PostMapping("/saveUser")
 public String saveUser(@ModelAttribute UserDtls user,
                        @RequestParam("file") MultipartFile file, HttpServletRequest request,
@@ -279,9 +244,9 @@ public String saveUser(@ModelAttribute UserDtls user,
     // Set default image if no file selected
     String imageUrl =defaultUserImg;
 
-    // Upload to supabase if file present
+    // Upload to S3 if file present
     if (!file.isEmpty()) {
-        imageUrl = supabaseStorageService.uploadFile(file, "profile-img"); // ✔ uploads to bucket
+        imageUrl = s3StorageService.uploadFile(file, profileFolder); // ✔ uploads to bucket
     }
 
     user.setProfileImage(imageUrl);
@@ -297,22 +262,7 @@ public String saveUser(@ModelAttribute UserDtls user,
     UserDtls savedUser = userService.saveUser(user);
 
 
-    // if (savedUser != null) {
-    //     // 📧 Send welcome email
-    //     try {
-    //         commonUtil.sendWelcomeMail(savedUser);
-    //          session.setAttribute("succMsg", "Registration Successful!");
-    //     } catch (Exception e) {
-    //         // e.printStackTrace(); // mail failure should NOT stop registration
-    //         session.setAttribute("errorMsg", "Registration failed!");
-    //         return "redirect:/register";
-    //     }
-    // }
-    // else{
-    //     session.setAttribute("errorMsg", "Registration failed!");
-    //     return "redirect:/register";
-    // }
-    
+ 
     if (savedUser != null) {
 
         String verifyUrl =
@@ -357,33 +307,7 @@ public String verifyEmail(@RequestParam String token, Model model) {
 
     }
 
-    // @PostMapping("/forgot-password")
-    // public String processForgotPassword(@RequestParam String email, HttpSession session, Model m, HttpServletRequest request) throws UnsupportedEncodingException, MessagingException {
-    //     UserDtls userEmail = userService.getUserByEmail(email);
-
-    //     if (ObjectUtils.isEmpty(userEmail)) {
-    //         session.setAttribute("errorMsg", "invalid email");
-    //     } else {
-
-    //        String resetToken= UUID.randomUUID().toString();
-    //         userService.updateUserResetToken(resetToken,email);
-
-            
-    //         String url = appBaseUrl + "/reset-password?token="+resetToken;
-
-    //         Boolean sendMail = commonUtil.sendMail(url,email);
-
-    //         if (sendMail) {
-    //             session.setAttribute("succMsg", "check your email...password Reset link sent");
-    //         }
-    //         else{
-    //             session.setAttribute("errorMsg", "Something went wrong on serverv ! Email not send");
-    //         }
-    //     }
-
-    //     return "redirect:/forgot-password";
-
-    // }
+    
     @PostMapping("/forgot-password")
 public String processForgotPassword(
         @RequestParam String email,
@@ -416,37 +340,6 @@ public String processForgotPassword(
     return "redirect:/forgot-password";
 }
 
-
-//     @PostMapping("/forgot-password")
-// public String processForgotPassword(
-//         @RequestParam String email,
-//         HttpSession session,
-//         HttpServletRequest request) {
-//     try {
-//         UserDtls userEmail = userService.getUserByEmail(email);
-//         if (ObjectUtils.isEmpty(userEmail)) {
-//             session.setAttribute("errorMsg", "Invalid email address");
-//             return "redirect:/forgot-password";
-//         }
-//         String resetToken = UUID.randomUUID().toString();
-//         userService.updateUserResetToken(resetToken, email);
-//         String url = appBaseUrl + "/reset-password?token=" + resetToken;
-//         boolean sendMail = commonUtil.sendMail(url, email);
-//         if (sendMail) {
-//             session.setAttribute("succMsg",
-//                     "Password reset link sent to your email.");
-//         } else {
-//             session.setAttribute("errorMsg",
-//                     "Mail service failed. Try again later.");
-//         }
-//     } catch (Exception e) {
-//         // 🔥 THIS IS WHY YOU NEVER SAW THE ERROR
-//         e.printStackTrace();
-//         session.setAttribute("errorMsg",
-//                 "Something went wrong while sending email.");
-//     }
-//     return "redirect:/forgot-password";
-// }
 
 
     @GetMapping("/reset-password")
